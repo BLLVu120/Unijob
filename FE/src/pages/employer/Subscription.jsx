@@ -243,31 +243,25 @@ const PackageCard = ({ pkg, isCurrent, onSelect }) => {
       border: isCurrent ? `2px solid ${iconColors[baseName]}` : `1px solid ${theme.border}`,
       position: 'relative'
     }}>
-      <div style={{
-        width: 56, height: 56, borderRadius: 12,
-        background: theme.btn, boxShadow: '0 6px 16px rgba(15, 23, 42, 0.12)',
-        ...flex('center'), justifyContent: 'center', marginBottom: 14
-      }}>
-        <IconComp size={28} color={C.white} />
-      </div>
+      {/* Icon bên trái, tên gói + giá xếp 2 hàng bên phải */}
+      <div style={{ ...flex('center'), gap: 16, marginBottom: 20 }}>
+        <div style={{
+          width: 64, height: 64, borderRadius: 16, flexShrink: 0,
+          background: theme.btn, boxShadow: '0 6px 16px rgba(15, 23, 42, 0.12)',
+          ...flex('center'), justifyContent: 'center'
+        }}>
+          <IconComp size={30} color={C.white} />
+        </div>
 
-      {/* Nhãn số tin / thời gian hiển thị ở góc phải trên của thẻ (màu theo gói) */}
-      <span style={{
-        position: 'absolute', top: 24, right: 24,
-        padding: '5px 12px', borderRadius: 999, fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap',
-        color: iconColors[baseName], background: C.white,
-        border: `1px solid ${theme.border}`
-      }}>
-        {pkg.posts} • {pkg.visibility}
-      </span>
-
-      <h3 style={{ ...txt(24, 700), marginBottom: 8 }}>{pkg.name}</h3>
-
-      <div style={{ marginBottom: 16 }}>
-        <span style={{ ...txt(32, 700, iconColors[baseName]) }}>
-          {pkg.price.split('/')[0]}
-        </span>
-        <span style={{ ...txt(15, 400, C.gray) }}> / {pkg.duration}</span>
+        <div style={{ minWidth: 0 }}>
+          <h3 style={{ ...txt(22, 700), lineHeight: 1.25, marginBottom: 2 }}>{pkg.name}</h3>
+          <div style={{ ...flex('baseline'), flexWrap: 'wrap', columnGap: 6 }}>
+            <span style={{ ...txt(28, 800, iconColors[baseName]), lineHeight: 1.2 }}>
+              {pkg.price.split('/')[0]}
+            </span>
+            <span style={{ ...txt(15, 400, C.gray) }}>/ {pkg.duration}</span>
+          </div>
+        </div>
       </div>
 
       <div style={{ marginBottom: 20 }}>

@@ -327,7 +327,7 @@ const EmployerCta = () => {
   };
 
   return (
-    <section style={{ padding: '0 0 88px' }}>
+    <section style={{ padding: '88px 0' }}>
       <div style={CONTAINER}>
         <div style={{
           position: 'relative', overflow: 'hidden', borderRadius: 24, background: GRADIENT.hero,
