@@ -39,6 +39,8 @@ import CompanyManagement from './pages/admin/CompanyManagement';
 import JobApproval from './pages/moderator/JobApproval';
 
 import ProtectedRoute from './components/ProtectedRoute';
+import ForbiddenPage from './pages/ForbiddenPage';
+import NotFoundPage from './pages/NotFoundPage';
 
 export default function App() {
   // Tiêu đề tab trình duyệt theo trang đang xem
@@ -93,6 +95,9 @@ export default function App() {
             <Route path="change-password" element={<ChangePassword />} />
           </Route>
         </Route>
+
+        <Route path="/403" element={<ForbiddenPage />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
 
       {/* Trang đăng nhập nội bộ cũ → dùng chung trang đăng nhập */}

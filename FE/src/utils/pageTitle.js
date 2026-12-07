@@ -14,6 +14,7 @@ const PAGE_TITLES = {
   '/verify-email': 'Xác thực email',
   '/verify-success': 'Xác thực thành công',
   '/payment/result': 'Kết quả thanh toán',
+  '/403': 'Không có quyền truy cập',
   '/internal/admin/users': 'Người dùng',
   '/internal/admin/companies': 'Doanh nghiệp',
   '/internal/moderator/job-approval': 'Duyệt tin tuyển dụng',

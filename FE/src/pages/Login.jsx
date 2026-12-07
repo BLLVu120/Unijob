@@ -4,6 +4,7 @@ import {
   User, Building2, ShieldCheck, FileCheck, Mail, Lock, Eye, EyeOff
 } from 'lucide-react';
 import { COLORS } from '../constants/colors';
+import { ROLE_HOME } from '../constants/routes';
 import { login, UnverifiedAccountError } from '../services/authService';
 import AuthHero from '../components/AuthHero';
 import FormError from '../components/FormError';
@@ -16,12 +17,7 @@ const ROLES = [
   { key: 'moderator', icon: FileCheck, title: 'Kiểm duyệt viên', subtitle: 'Duyệt tin tuyển' }
 ];
 
-const REDIRECT_MAP = {
-  candidate: '/candidate/profile',
-  employer: '/employer/company-profile',
-  admin: '/internal/admin/users',
-  moderator: '/internal/moderator/job-approval'
-};
+const REDIRECT_MAP = ROLE_HOME;
 
 // Tài khoản nội bộ cố định (BE chưa có API đăng nhập cho admin / kiểm duyệt viên)
 const INTERNAL_ACCOUNTS = {
