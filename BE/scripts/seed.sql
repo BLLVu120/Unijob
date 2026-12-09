@@ -1,3 +1,6 @@
+-- File lưu UTF-8: báo psql đọc đúng tiếng Việt (psql trên Windows mặc định WIN1252)
+SET client_encoding = 'UTF8';
+
 -- Dữ liệu mẫu cho môi trường phát triển (công ty, tin tuyển dụng, ứng viên, đơn ứng tuyển, đánh giá).
 -- Tên công ty và người đều là hư cấu; email dùng đuôi @example.com.
 -- Chạy lại nhiều lần không bị trùng (ON CONFLICT / NOT EXISTS).

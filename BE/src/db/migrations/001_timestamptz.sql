@@ -1,3 +1,6 @@
+-- File lưu UTF-8: báo psql đọc đúng tiếng Việt (psql trên Windows mặc định WIN1252)
+SET client_encoding = 'UTF8';
+
 -- Đổi mọi cột thời gian từ TIMESTAMP (không múi giờ) sang TIMESTAMPTZ.
 --
 -- Lý do: DB chạy giờ UTC nhưng cột TIMESTAMP không lưu múi giờ, nên API trả về
