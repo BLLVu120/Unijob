@@ -26,10 +26,10 @@ const SECTION_CARD = {
   padding: '20px 22px', boxShadow: '0 1px 3px rgba(15, 23, 42, 0.06)'
 };
 
-// Các mục trong form đăng / sửa tin: nền trắng + viền đậm để tách rõ từng mục
-const FORM_SECTION = {
-  background: C.white, border: '1.5px solid #cbd2df', borderRadius: 16, padding: '20px 22px'
-};
+// Các mục trong form đăng / sửa tin: không bọc thẻ, ngăn cách bằng dòng kẻ (mục đầu không có kẻ trên)
+const formSectionStyle = isFirst => (isFirst
+  ? { paddingBottom: 24 }
+  : { padding: '24px 0', borderTop: `1px solid ${C.border}` });
 
 /* ─── Trạng thái tin ──────────────────────────────────────────────
  * BE chỉ có is_active + expiry_date (chưa có bước kiểm duyệt), nên:
@@ -625,11 +625,11 @@ const JobFormModal = ({ open, onClose, job, isEdit, onSaved }) => {
             </button>
           </div>
 
-          <div style={{ padding: '24px 32px', background: C.white, display: 'flex', flexDirection: 'column', gap: 16 }}>
-            {formSections.map(section => {
+          <div style={{ padding: '24px 32px 8px', background: C.white, display: 'flex', flexDirection: 'column' }}>
+            {formSections.map((section, i) => {
               const Icon = section.icon;
               return (
-                <div key={section.title} style={FORM_SECTION}>
+                <div key={section.title} style={formSectionStyle(i === 0)}>
                   <div style={{ ...flex('center'), gap: 10, marginBottom: 18 }}>
                     <span style={{
                       width: 32, height: 32, borderRadius: 9, background: C.blueLight, flexShrink: 0,
@@ -656,7 +656,7 @@ const JobFormModal = ({ open, onClose, job, isEdit, onSaved }) => {
 
             {error && (
               <div style={{
-                ...flex('center'), gap: 8, padding: '12px 14px', borderRadius: 12,
+                ...flex('center'), gap: 8, padding: '12px 14px', borderRadius: 12, marginBottom: 16,
                 background: C.redBg, border: '1px solid #fbcaca', ...txt(14, 500, C.red)
               }}>
                 <AlertCircle size={16} /> {error}

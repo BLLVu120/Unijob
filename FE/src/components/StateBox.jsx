@@ -12,17 +12,16 @@ const PRESETS = {
 /**
  * Khung trạng thái dùng chung: đang tải / lỗi / trống.
  * onRetry: hiện nút "Thử lại" (thường dùng cho lỗi).
- * icon: thay icon mặc định. compact: bỏ khung, thu nhỏ — dùng khi đặt bên trong một thẻ khác.
+ * icon: thay icon mặc định. compact: thu nhỏ icon/chữ và bỏ khung — dùng khi đặt bên trong một thẻ khác.
+ * framed: có khung thẻ trắng hay không (mặc định: có khi không compact). compact + framed: thẻ trắng cỡ nhỏ.
  */
-export default function StateBox({ type = 'empty', title, message, onRetry, action, icon, compact = false }) {
+export default function StateBox({ type = 'empty', title, message, onRetry, action, icon, compact = false, framed = !compact }) {
   const preset = PRESETS[type];
   const Icon = icon || preset.icon;
+  const frame = framed ? { background: C.white, borderRadius: 18, border: `1px solid ${C.border}` } : {};
 
   return (
-    <div style={compact ? { padding: '20px 8px', textAlign: 'center' } : {
-      background: C.white, borderRadius: 18, border: `1px solid ${C.border}`,
-      padding: '56px 32px', textAlign: 'center'
-    }}>
+    <div style={{ ...frame, padding: compact ? (framed ? '32px 40px' : '20px 8px') : '56px 32px', textAlign: 'center' }}>
       <div style={{
         width: compact ? 44 : 64, height: compact ? 44 : 64, borderRadius: compact ? 12 : 18,
         background: preset.tint, margin: compact ? '0 auto 12px' : '0 auto 16px',

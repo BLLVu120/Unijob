@@ -277,6 +277,7 @@ export default function CandidateChat() {
               <div style={{ height: '100%', ...flex('center'), justifyContent: 'center' }}>
                 <StateBox
                   compact
+                  framed
                   icon={MessageCircle}
                   title="Chọn một cuộc trò chuyện"
                   message="Chọn người ở danh sách bên trái để xem và gửi tin nhắn."
