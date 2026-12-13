@@ -13,10 +13,10 @@ const CONTENT = {
     subtitle: 'Kết nối bạn với hàng ngàn cơ hội việc làm part-time uy tín, phù hợp lịch học.',
     gradient: GRADIENT.heroTall,
     features: [
-      { icon: CheckCircle, text: '10.000+ việc làm part-time được xác thực' },
-      { icon: Shield, text: 'An toàn với hệ thống xác thực doanh nghiệp' },
-      { icon: Zap, text: 'Ứng tuyển nhanh chỉ trong 30 giây' },
-      { icon: CreditCard, text: 'Miễn phí hoàn toàn cho ứng viên' }
+      { icon: CheckCircle, text: '10.000+ việc làm part-time được xác thực', desc: 'Mọi tin tuyển dụng đều được kiểm duyệt trước khi hiển thị' },
+      { icon: Shield, text: 'An toàn với hệ thống xác thực doanh nghiệp', desc: 'Nhà tuyển dụng được xác minh mã số thuế và thông tin pháp lý' },
+      { icon: Zap, text: 'Ứng tuyển nhanh chỉ trong 30 giây', desc: 'Dùng hồ sơ có sẵn, gửi CV chỉ với một lần bấm' },
+      { icon: CreditCard, text: 'Miễn phí hoàn toàn cho ứng viên', desc: 'Không phí đăng ký, không phí ứng tuyển' }
     ],
     steps: ['Tạo hồ sơ', 'Ứng tuyển', 'Nhận việc']
   },
@@ -26,10 +26,10 @@ const CONTENT = {
     subtitle: 'Đăng tin, sàng lọc hồ sơ và hẹn phỏng vấn trên cùng một nền tảng.',
     gradient: GRADIENT.dark,
     features: [
-      { icon: User, text: '50.000+ ứng viên sẵn sàng làm việc' },
-      { icon: Shield, text: 'Uy tín với hệ thống xác thực hồ sơ' },
-      { icon: Zap, text: 'Đăng tin tuyển dụng chỉ trong 5 phút' },
-      { icon: CreditCard, text: 'Nhiều gói dịch vụ linh hoạt' }
+      { icon: User, text: '50.000+ ứng viên sẵn sàng làm việc', desc: 'Sinh viên năng động, phù hợp công việc part-time' },
+      { icon: Shield, text: 'Uy tín với hệ thống xác thực hồ sơ', desc: 'Doanh nghiệp đã xác thực được gắn huy hiệu tin cậy' },
+      { icon: Zap, text: 'Đăng tin tuyển dụng chỉ trong 5 phút', desc: 'Biểu mẫu gọn gàng, tin được duyệt nhanh chóng' },
+      { icon: CreditCard, text: 'Nhiều gói dịch vụ linh hoạt', desc: 'Chọn gói phù hợp nhu cầu, thanh toán qua VNPay' }
     ],
     steps: ['Đăng tin', 'Duyệt hồ sơ', 'Phỏng vấn']
   },
@@ -39,10 +39,10 @@ const CONTENT = {
     subtitle: 'Dành cho quản trị viên và kiểm duyệt viên. Vui lòng đăng nhập bằng tài khoản nội bộ.',
     gradient: `linear-gradient(150deg, #0b0e1c 0%, #1e1b4b 55%, ${C.purpleDark} 100%)`,
     features: [
-      { icon: Users, text: 'Quản lý tài khoản ứng viên' },
-      { icon: BadgeCheck, text: 'Xác thực thông tin doanh nghiệp' },
-      { icon: FileCheck, text: 'Kiểm duyệt tin trước khi hiển thị' },
-      { icon: BarChart3, text: 'Theo dõi hoạt động hệ thống' }
+      { icon: Users, text: 'Quản lý tài khoản ứng viên', desc: 'Tra cứu, xem chi tiết và xử lý tài khoản vi phạm' },
+      { icon: BadgeCheck, text: 'Xác thực thông tin doanh nghiệp', desc: 'Duyệt hoặc hủy xác thực hồ sơ nhà tuyển dụng' },
+      { icon: FileCheck, text: 'Kiểm duyệt tin trước khi hiển thị', desc: 'Đảm bảo tin tuyển dụng đúng quy định' },
+      { icon: BarChart3, text: 'Theo dõi hoạt động hệ thống', desc: 'Nắm bắt số liệu người dùng và tin tuyển dụng' }
     ],
     steps: ['Đăng nhập', 'Kiểm duyệt', 'Theo dõi']
   }
@@ -93,8 +93,8 @@ export default function AuthHero({ role }) {
           {content.subtitle}
         </p>
 
-        {/* Tính năng: lưới 2 × 2, mỗi thẻ một màu icon */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12, marginBottom: 28 }}>
+        {/* Tính năng: mỗi thẻ một hàng, chiếm hết chiều ngang; mỗi thẻ một màu icon */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12, marginBottom: 28 }}>
           {content.features.map((f, i) => {
             const Icon = f.icon;
             return (
@@ -105,7 +105,12 @@ export default function AuthHero({ role }) {
                 }}>
                   <Icon size={20} color={C.white} />
                 </span>
-                <span style={{ fontSize: 14, fontWeight: 600, lineHeight: 1.45 }}>{f.text}</span>
+                <span style={{ minWidth: 0 }}>
+                  <span style={{ display: 'block', fontSize: 14, fontWeight: 600, lineHeight: 1.45 }}>{f.text}</span>
+                  <span style={{ display: 'block', fontSize: 13, lineHeight: 1.5, color: 'rgba(255,255,255,0.75)', marginTop: 2 }}>
+                    {f.desc}
+                  </span>
+                </span>
               </div>
             );
           })}
