@@ -4,7 +4,7 @@ import {
   setPendingUser, getPendingUser, clearPendingUser, changePassword
 } from './authService';
 
-beforeEach(() => localStorage.clear());
+beforeEach(() => { localStorage.clear(); sessionStorage.clear(); });
 afterEach(() => vi.unstubAllGlobals());
 
 // Giả lập BE: trả JSON theo URL được gọi
@@ -36,6 +36,19 @@ describe('phiên đăng nhập', () => {
     expect(getCurrentUser()).toBeNull();
     saveSession({ id: 1, role: 'candidate' });
     expect(getCurrentUser()).toEqual({ id: 1, role: 'candidate' });
+    logout();
+    expect(getCurrentUser()).toBeNull();
+  });
+  it('ghi nhớ đăng nhập → localStorage', () => {
+    saveSession({ id: 1 }, true);
+    expect(localStorage.getItem('user')).not.toBeNull();
+    expect(sessionStorage.getItem('user')).toBeNull();
+  });
+  it('không ghi nhớ → sessionStorage, cập nhật phiên vẫn giữ nơi lưu', () => {
+    saveSession({ id: 1 }, false);
+    saveSession({ id: 1, name: 'A' });
+    expect(localStorage.getItem('user')).toBeNull();
+    expect(getCurrentUser()).toEqual({ id: 1, name: 'A' });
     logout();
     expect(getCurrentUser()).toBeNull();
   });

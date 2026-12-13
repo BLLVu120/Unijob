@@ -2,7 +2,7 @@ import { apiRequest } from '../api/api';
 import { verifyTaxCode } from './verificationService';
 
 /*
- * Phiên đăng nhập lưu trong localStorage["user"]:
+ * Phiên đăng nhập lưu trong localStorage["user"] (ghi nhớ) hoặc sessionStorage["user"]:
  *   { ...hồ sơ từ BE (không có password), id, name, role, roleName }
  *
  * Lưu ý: BE chưa có API đăng nhập, nên FE lấy hồ sơ theo email rồi so khớp
@@ -35,20 +35,32 @@ export const toSessionUser = (record, role) => {
 
 /* ─── Phiên đăng nhập ─────────────────────────────────────────── */
 
-export const getCurrentUser = () => {
+// "Ghi nhớ đăng nhập" → localStorage (giữ sau khi đóng trình duyệt);
+// không ghi nhớ → sessionStorage (mất khi đóng tab / trình duyệt)
+const readUser = (storage) => {
   try {
-    return JSON.parse(localStorage.getItem(USER_KEY));
+    return JSON.parse(storage.getItem(USER_KEY));
   } catch {
     return null;
   }
 };
 
-export const saveSession = (user) => {
-  localStorage.setItem(USER_KEY, JSON.stringify(user));
+export const getCurrentUser = () => readUser(sessionStorage) || readUser(localStorage);
+
+// remember bỏ trống: giữ nguyên nơi lưu của phiên hiện tại (vd. khi refreshSession)
+export const saveSession = (user, remember) => {
+  const persist = remember ?? !sessionStorage.getItem(USER_KEY);
+  const target = persist ? localStorage : sessionStorage;
+  const other = persist ? sessionStorage : localStorage;
+  other.removeItem(USER_KEY);
+  target.setItem(USER_KEY, JSON.stringify(user));
   return user;
 };
 
-export const logout = () => localStorage.removeItem(USER_KEY);
+export const logout = () => {
+  localStorage.removeItem(USER_KEY);
+  sessionStorage.removeItem(USER_KEY);
+};
 
 /* ─── Đọc hồ sơ ───────────────────────────────────────────────── */
 
@@ -210,7 +222,7 @@ export const verifyOtp = async ({ email, role }, otp) => {
 
 export class UnverifiedAccountError extends Error {}
 
-export const login = async (role, email, password) => {
+export const login = async (role, email, password, remember = true) => {
   const record = await fetchByRole(role, email.trim());
 
   if (!record || record.password !== password) {
@@ -222,7 +234,7 @@ export const login = async (role, email, password) => {
     throw new UnverifiedAccountError('Tài khoản chưa xác thực email');
   }
 
-  return saveSession(toSessionUser(record, role));
+  return saveSession(toSessionUser(record, role), remember);
 };
 
 /* ─── Cập nhật hồ sơ ──────────────────────────────────────────── */

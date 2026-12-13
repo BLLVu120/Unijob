@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import { COLORS } from '../constants/colors';
 import { ROLE_HOME } from '../constants/routes';
-import { login, UnverifiedAccountError } from '../services/authService';
+import { login, saveSession, UnverifiedAccountError } from '../services/authService';
 import AuthHero from '../components/AuthHero';
 import FormError from '../components/FormError';
 
@@ -25,23 +25,22 @@ const INTERNAL_ACCOUNTS = {
   'moderator@gmail.com': { name: 'Moderator', password: '123456', role: 'moderator' }
 };
 
-const loginInternal = (role, email, password) => {
+const loginInternal = (role, email, password, remember) => {
   const account = INTERNAL_ACCOUNTS[email.trim().toLowerCase()];
   if (!account || account.password !== password || account.role !== role) {
     throw new Error('Sai email hoặc mật khẩu');
   }
   const session = { name: account.name, role: account.role, email: email.trim().toLowerCase() };
-  localStorage.setItem('user', JSON.stringify(session));
-  return session;
+  return saveSession(session, remember);
 };
 
-const submitLogin = async ({ role, email, password, setUser, setErrors, setLoading, navigate }) => {
+const submitLogin = async ({ role, email, password, remember, setUser, setErrors, setLoading, navigate }) => {
   setLoading(true);
   setErrors({});
   try {
     const loggedUser = role === 'admin' || role === 'moderator'
-      ? loginInternal(role, email, password)
-      : await login(role, email, password);
+      ? loginInternal(role, email, password, remember)
+      : await login(role, email, password, remember);
     setUser(loggedUser);
     navigate(REDIRECT_MAP[role]);
   } catch (err) {
@@ -117,6 +116,7 @@ const LoginForm = ({ role, setUser }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [remember, setRemember] = useState(true);
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
@@ -134,7 +134,7 @@ const LoginForm = ({ role, setUser }) => {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!validate()) return;
-    submitLogin({ role, email, password, setUser, setErrors, setLoading, navigate });
+    submitLogin({ role, email, password, remember, setUser, setErrors, setLoading, navigate });
   };
 
   return (
@@ -183,6 +183,24 @@ const LoginForm = ({ role, setUser }) => {
         </div>
         <FieldError message={errors.password} />
       </div>
+
+      <label style={{
+        // Cùng kiểu với checkbox "Điều khoản" ở trang Đăng ký
+        display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '24px',
+        fontSize: '13px', color: COLORS.gray, lineHeight: '1.5',
+        cursor: 'pointer', userSelect: 'none', width: 'fit-content'
+      }}>
+        <input
+          type="checkbox"
+          checked={remember}
+          onChange={(e) => setRemember(e.target.checked)}
+          style={{
+            width: 18, height: 18, margin: 0, flexShrink: 0,
+            cursor: 'pointer', accentColor: COLORS.purple
+          }}
+        />
+        Ghi nhớ đăng nhập
+      </label>
 
       <button
         type="submit"

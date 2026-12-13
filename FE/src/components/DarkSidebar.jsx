@@ -2,13 +2,14 @@ import { Users, Building2, FileCheck, LogOut } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { COLORS, GRADIENT, DARK } from '../constants/colors';
 import Logo from './Logo';
+import { getCurrentUser } from '../services/authService';
 const C = COLORS;
 
 // Thanh bên tối cho khu vực quản trị (admin / moderator)
 const DarkSidebar = ({ handleLogout }) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const user = JSON.parse(localStorage.getItem('user'));
+  const user = getCurrentUser();
   const role = user?.role;
   const isAdmin = role === 'admin';
 
