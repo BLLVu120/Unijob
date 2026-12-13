@@ -88,7 +88,3 @@ Coding conventions:
 | Hoàng Văn Lập ([@schaffen2004](https://github.com/schaffen2004)) | Database, backend API |
 | Dang-Manh Ho | Company verification, payments, AI services |
 | Bùi Lâm Long Vũ ([@BLLVu120](https://github.com/BLLVu120)) | Frontend |
-
-## License
-
-MIT, see [LICENSE](LICENSE).
