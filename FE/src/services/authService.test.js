@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
-  toSessionUser, saveSession, getCurrentUser, logout,
+  toSessionUser, saveSession, getCurrentUser, logout, login, refreshSession,
   setPendingUser, getPendingUser, clearPendingUser, changePassword
 } from './authService';
 
@@ -55,6 +55,63 @@ describe('phiên đăng nhập', () => {
   it('dữ liệu hỏng thì coi như chưa đăng nhập', () => {
     localStorage.setItem('user', '{hỏng');
     expect(getCurrentUser()).toBeNull();
+  });
+});
+
+describe('ghi nhớ đăng nhập', () => {
+  const candidate = { email: 'a@x.vn', candidate_id: 2, full_name: 'B', password: 'secret', is_verified: true };
+
+  it('login có ghi nhớ → localStorage, không lưu mật khẩu', async () => {
+    mockApi({ '/v1/candidate/get_by_email': { candidate } });
+    await login('candidate', 'a@x.vn', 'secret', true);
+    expect(JSON.parse(localStorage.getItem('user'))).toMatchObject({ id: 2, role: 'candidate' });
+    expect(localStorage.getItem('user')).not.toContain('secret');
+    expect(sessionStorage.getItem('user')).toBeNull();
+  });
+
+  it('login không ghi nhớ → sessionStorage', async () => {
+    mockApi({ '/v1/candidate/get_by_email': { candidate } });
+    await login('candidate', 'a@x.vn', 'secret', false);
+    expect(JSON.parse(sessionStorage.getItem('user'))).toMatchObject({ id: 2, role: 'candidate' });
+    expect(localStorage.getItem('user')).toBeNull();
+  });
+
+  it('login mặc định là ghi nhớ', async () => {
+    mockApi({ '/v1/candidate/get_by_email': { candidate } });
+    await login('candidate', 'a@x.vn', 'secret');
+    expect(localStorage.getItem('user')).not.toBeNull();
+  });
+
+  it('login không ghi nhớ xoá phiên ghi nhớ cũ', async () => {
+    saveSession({ id: 99, role: 'employer' }, true);
+    mockApi({ '/v1/candidate/get_by_email': { candidate } });
+    await login('candidate', 'a@x.vn', 'secret', false);
+    expect(localStorage.getItem('user')).toBeNull();
+    expect(getCurrentUser()).toMatchObject({ id: 2 });
+  });
+
+  it('sai mật khẩu thì không lưu phiên ở đâu cả', async () => {
+    mockApi({ '/v1/candidate/get_by_email': { candidate } });
+    await expect(login('candidate', 'a@x.vn', 'wrong', false)).rejects.toThrow('Sai email hoặc mật khẩu');
+    expect(localStorage.getItem('user')).toBeNull();
+    expect(sessionStorage.getItem('user')).toBeNull();
+  });
+
+  it('refreshSession giữ phiên không ghi nhớ trong sessionStorage', async () => {
+    saveSession({ email: 'a@x.vn', role: 'candidate', id: 2, name: 'B' }, false);
+    mockApi({ '/v1/candidate/get_by_email': { candidate: { ...candidate, full_name: 'Tên mới' } } });
+    const user = await refreshSession();
+    expect(user.name).toBe('Tên mới');
+    expect(JSON.parse(sessionStorage.getItem('user')).name).toBe('Tên mới');
+    expect(localStorage.getItem('user')).toBeNull();
+  });
+
+  it('refreshSession giữ phiên ghi nhớ trong localStorage', async () => {
+    saveSession({ email: 'a@x.vn', role: 'candidate', id: 2, name: 'B' }, true);
+    mockApi({ '/v1/candidate/get_by_email': { candidate: { ...candidate, full_name: 'Tên mới' } } });
+    await refreshSession();
+    expect(JSON.parse(localStorage.getItem('user')).name).toBe('Tên mới');
+    expect(sessionStorage.getItem('user')).toBeNull();
   });
 });
 
