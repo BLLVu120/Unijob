@@ -15,12 +15,12 @@ venv/
 node_modules/
 dist/
 dist-ssr/
+coverage/
 
 # ── Log & dữ liệu runtime ─────────────────────────────────────
 logs/
 *.log
 BE/src/store/cv/*
-!BE/src/store/cv/.gitkeep
 
 # ── Editor / OS ───────────────────────────────────────────────
 .vscode/

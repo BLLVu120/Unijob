@@ -1,90 +1,116 @@
 # Unijob
 
-A web platform connecting students with verified employers, with moderation and admin tools.
+Nền tảng web kết nối sinh viên với các nhà tuyển dụng đã được xác minh, kèm công cụ kiểm duyệt và quản trị.
 
-> Team project (EXE201). Full commit history from the original team repository is preserved.
+> Dự án nhóm (EXE201). Toàn bộ lịch sử commit từ repository gốc của nhóm vẫn được giữ nguyên.
 
-## Repository structure
+## Cấu trúc repository
 
 ```
-BE/                 FastAPI REST API + PostgreSQL (Docker Compose)
-FE/                 React + Vite web app (candidate, employer, admin, moderator)
+BE/                 REST API FastAPI + PostgreSQL
+FE/                 Web app React + Vite (ứng viên, nhà tuyển dụng, quản trị viên)
 ```
 
-## Tech stack
+## Công nghệ sử dụng
 
 - **Frontend:** React, Vite, React Router, REST API
-- **Backend:** Python, FastAPI, SQLAlchemy, PostgreSQL, Docker Compose
-- **Integrations:** SendGrid (email OTP), VNPay Sandbox (payments), tax-code lookup
+- **Backend:** Python, FastAPI, SQLAlchemy, PostgreSQL, Docker Compose (tùy chọn)
+- **Tích hợp:** SendGrid (gửi OTP qua email), VNPay Sandbox (thanh toán)
 
-## Getting started
+## Bắt đầu
 
 ### Backend
 
-Requirements: Python 3.10+, Docker Desktop.
+Yêu cầu: Python 3.10+ và PostgreSQL 13+. Có thể chọn một trong hai cách chạy PostgreSQL: cài thẳng vào máy, hoặc dùng Docker.
 
 ```bash
 cd BE
-cp .env.example .env              # then fill in the values
-docker compose up -d              # PostgreSQL :5432, pgAdmin :5050
+cp .env.example .env              # sau đó điền các giá trị (xem bên dưới)
 python -m venv .venv
 .venv/Scripts/activate            # Windows  (macOS/Linux: source .venv/bin/activate)
-pip install -r requirements.txt
-python -m uvicorn src.api.main:app --port 8000
+pip install -e ".[dev]"           # cài package unijob (src/unijob) kèm pytest, ruff
 ```
 
-API docs: http://localhost:8000/docs
-
-> If port 5432 is already used (e.g. a local PostgreSQL install), set `DB_PORT=5433` in `BE/.env`.
-> Docker Compose and the API both read it.
-
-**Database migrations.** All time columns are `TIMESTAMPTZ`, so the API returns times with a UTC offset (`...+00:00`) and browsers show them in local time.
-Job search (`GET /v1/job/search`) ignores Vietnamese accents through the Postgres `unaccent` extension.
-If your database was created before these changes, run the migrations once (they are safe to run again):
+**Cách 1: PostgreSQL cài trên máy (không cần Docker).**
+Cài PostgreSQL từ https://www.postgresql.org/download/. Bản cài cho Windows đã có sẵn extension `unaccent`.
+Trong `BE/.env`, đặt `DB_USER` và `DB_PASSWORD` là tài khoản đã tạo lúc cài (thường là `postgres`), rồi chạy:
 
 ```bash
-cd BE
-docker exec -i unijob_postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < src/db/migrations/001_timestamptz.sql
-docker exec -i unijob_postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < src/db/migrations/002_unaccent.sql
+python scripts/init_db.py --seed  # tạo database, bảng và dữ liệu mẫu
 ```
+
+Bỏ `--seed` nếu không cần dữ liệu mẫu. Chạy lại nhiều lần cũng không sao.
+
+**Cách 2: Docker.**
+Đặt `DB_PASSWORD=unijob_password` trong `BE/.env`, rồi chạy:
+
+```bash
+docker compose up -d              # PostgreSQL :5432, pgAdmin :5050, tự tạo bảng
+python scripts/init_db.py --seed  # tùy chọn: nạp dữ liệu mẫu
+```
+
+Sau đó chạy API:
+
+```bash
+python -m uvicorn unijob.api.main:app --port 8000
+```
+
+Tài liệu API: http://localhost:8000/docs
+
+**Tài khoản quản trị viên** nằm trong bảng `admins` (mật khẩu lưu dạng băm), đăng nhập qua `POST /v1/admin/login`.
+Quản trị viên quản lý người dùng, doanh nghiệp và duyệt tin tuyển dụng.
+Dữ liệu mẫu (`--seed`) có sẵn `admin@example.com`, mật khẩu `Unijob@123`. Tạo tài khoản mới:
+
+```bash
+python scripts/create_admin.py --email ten@congty.vn --name "Họ tên"
+```
+
+> Nếu cổng 5432 đã bị chiếm (ví dụ máy đã cài PostgreSQL mà vẫn muốn dùng Docker), đặt `DB_PORT=5433` trong `BE/.env`.
+> Cả Docker Compose và API đều đọc giá trị này.
 
 ### Frontend
 
-Requirements: Node.js 20+.
+Yêu cầu: Node.js 20+.
 
 ```bash
 cd FE
-cp .env.example .env.local        # points the app at the local backend
+cp .env.example .env.local        # trỏ app tới backend chạy local
 npm install
 npm run dev
 ```
 
 App: http://localhost:5173
 
-### Tests & lint
+### Test & lint
 
 ```bash
-# Frontend: unit tests (Vitest) + ESLint
+# Frontend: test (Vitest + Testing Library) + ESLint
 cd FE
 npm test
+npm run test:coverage   # kèm báo cáo độ phủ (FE/coverage/index.html), lỗi nếu < 80%
 npm run lint
 
-# Backend: unit tests (pytest) + ruff (PEP 8)
+# Backend: unit + integration test (pytest) + ruff (PEP 8)
 cd BE
-pip install -r requirements-dev.txt
 python -m pytest
-python -m ruff check src tests
+python -m pytest --cov  # kèm báo cáo độ phủ, lỗi nếu < 80%
+python -m ruff check src tests scripts
 ```
 
-Coding conventions:
+Về test:
 
-- **FE**: components in PascalCase (file name = component name), functions and variables in camelCase, shared constants in UPPER_SNAKE_CASE. Pages live in lowercase folders under `src/pages/` (`candidate`, `employer`, `admin`, `moderator`). Use single quotes in JS, double quotes for JSX attributes, and always end statements with a semicolon. Colors and gradients come from `src/constants/colors.js`. Shared formatters live in `src/utils/`. ESLint enforces these rules (see `FE/eslint.config.js`).
-- **BE**: PEP 8 with snake_case and a 120-character line limit, checked by ruff (`BE/ruff.toml`). Unit tests go in `BE/tests/unit/` and must not need a database.
+- **FE**: test service / hook / utils nằm cạnh file gốc (`*.test.js`). Test giao diện (`*.test.jsx`) render cả ứng dụng qua `src/test/renderApp.jsx`, giả lập BE bằng `src/test/mockApi.js` với dữ liệu mẫu trong `src/test/fixtures.js`, nên không cần chạy BE.
+- **BE**: `tests/unit/` không cần database. `tests/integration/` gọi API thật trên PostgreSQL local (dùng thông tin trong `BE/.env`). Các test này chạy trong schema riêng `unijob_test`, được tạo tự động và xóa dữ liệu sau mỗi test, nên không đụng tới dữ liệu thật. Nếu không kết nối được PostgreSQL thì integration test được bỏ qua; khi đó `pytest --cov` sẽ dưới 80%.
 
-## Team
+Quy ước code:
 
-| Member | Main contribution |
+- **FE**: component đặt tên PascalCase (tên file = tên component), hàm và biến dùng camelCase, hằng số dùng chung dùng UPPER_SNAKE_CASE. Các trang nằm trong thư mục chữ thường dưới `src/pages/` (`candidate`, `employer`, `admin`). Trong JS dùng nháy đơn, thuộc tính JSX dùng nháy kép, và luôn kết thúc câu lệnh bằng dấu chấm phẩy. Màu sắc và gradient lấy từ `src/constants/colors.js`. Các hàm định dạng dùng chung nằm trong `src/utils/`. ESLint kiểm tra các quy tắc này (xem `FE/eslint.config.js`).
+- **BE**: tuân theo PEP 8, đặt tên snake_case, mỗi dòng tối đa 120 ký tự, kiểm tra bằng ruff (cấu hình trong `BE/pyproject.toml`). Code nằm trong package `unijob` (`BE/src/unijob/`), import dạng `from unijob.db.job import ...`. Unit test đặt trong `BE/tests/unit/` và không được phụ thuộc vào database.
+
+## Thành viên
+
+| Thành viên | Đóng góp chính |
 |---|---|
 | Hoàng Văn Lập ([@schaffen2004](https://github.com/schaffen2004)) | Database, backend API |
-| Dang-Manh Ho | Company verification, payments, AI services |
+| Dang-Manh Ho | Xác minh công ty, thanh toán, dịch vụ AI |
 | Bùi Lâm Long Vũ ([@BLLVu120](https://github.com/BLLVu120)) | Frontend |
