@@ -2,15 +2,16 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate, NavLink } from 'react-router-dom';
 import { LogOut, ChevronDown } from 'lucide-react';
 import { COLORS, GRADIENT, SHADOW } from '../constants/colors';
-import { EMPLOYER_MENU, CANDIDATE_MENU } from '../constants/menus';
+import { CANDIDATE_MENU } from '../constants/menus';
 import { getInitials } from '../utils/textUtils';
 import Logo from './Logo';
 
 const C = COLORS;
 
-const DropdownMenu = ({ user, isEmployer, onLogout, onClose }) => {
+// Menu tài khoản ứng viên (nhà tuyển dụng / admin không dùng navbar — xem PublicRoute)
+const DropdownMenu = ({ user, onLogout, onClose }) => {
   const navigate = useNavigate();
-  const menuItems = isEmployer ? EMPLOYER_MENU : CANDIDATE_MENU;
+  const menuItems = CANDIDATE_MENU;
 
   return (
     <div style={{
@@ -79,7 +80,7 @@ const NAV_LINKS = [
   { label: 'Công ty', to: '/company' }
 ];
 
-const Navbar = ({ isLoggedIn, isEmployer, userData, onLogout }) => {
+const Navbar = ({ isLoggedIn, userData, onLogout }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const navigate = useNavigate();
   const menuRef = useRef(null);
@@ -162,7 +163,6 @@ const Navbar = ({ isLoggedIn, isEmployer, userData, onLogout }) => {
           {isDropdownOpen && (
             <DropdownMenu
               user={userData}
-              isEmployer={isEmployer}
               onLogout={onLogout}
               onClose={() => setIsDropdownOpen(false)}
             />
@@ -171,22 +171,22 @@ const Navbar = ({ isLoggedIn, isEmployer, userData, onLogout }) => {
       ) : (
         <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
           <button
-            onClick={() => navigate('/register')}
+            onClick={() => navigate('/login')}
             style={{
               padding: '9px 18px', borderRadius: 10, border: `1px solid ${C.border}`,
               background: C.white, color: C.navy, fontSize: 14, fontWeight: 600, cursor: 'pointer'
             }}
           >
-            Đăng ký
+            Đăng nhập
           </button>
           <button
-            onClick={() => navigate('/login')}
+            onClick={() => navigate('/register')}
             style={{
               padding: '9px 18px', borderRadius: 10, border: 'none', background: C.purple,
               color: C.white, fontSize: 14, fontWeight: 600, cursor: 'pointer', boxShadow: SHADOW.primary
             }}
           >
-            Đăng nhập
+            Đăng ký
           </button>
         </div>
       )}

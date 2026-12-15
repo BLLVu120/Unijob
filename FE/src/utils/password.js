@@ -14,8 +14,8 @@ const LEVELS = [
   { label: 'Rất yếu', color: COLORS.red },
   { label: 'Rất yếu', color: COLORS.red },
   { label: 'Yếu', color: COLORS.orange },
-  { label: 'Trung bình', color: '#eab308' },
-  { label: 'Khá', color: '#22c55e' },
+  { label: 'Trung bình', color: COLORS.yellowStrong },
+  { label: 'Khá', color: COLORS.greenLight },
   { label: 'Mạnh', color: COLORS.green }
 ];
 

@@ -1,8 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import { useSearchParams } from 'react-router-dom';
 import {
-  Search, Eye, Edit, Trash2, Plus, RefreshCw, X, MapPin, Briefcase, GraduationCap, Clock, CheckCircle, XCircle, AlertCircle, Calendar, TrendingUp, PauseCircle, Hourglass, QrCode, FileText, ListChecks, Gift, Info, Wallet, Check, Users, Layers
-} from 'lucide-react';
+  Search, Eye, Edit, Trash2, Plus, RefreshCw, X, MapPin, Briefcase, GraduationCap, Clock, CheckCircle, XCircle, AlertCircle, Calendar, TrendingUp, PauseCircle, QrCode, FileText, ListChecks, Gift, Info, Wallet, Check, Users, Layers, Filter } from 'lucide-react';
 import { flex, txt, card, field } from '../../utils/styles';
 import { COLORS, TILE_GRADIENTS, GRADIENT } from '../../constants/colors';
 import { PAGE_BTN_STYLE } from '../../constants/pageBtnStyle';
@@ -18,7 +16,6 @@ import Select from '../../components/Select';
 const C = COLORS;
 
 // Checkbox trong bảng: to hơn, màu tím, căn giữa theo dòng
-const CHECKBOX = { width: 18, height: 18, margin: 0, display: 'block', cursor: 'pointer', accentColor: C.purple };
 
 // Thẻ bọc từng phần (hộp thoại xem tin)
 const SECTION_CARD = {
@@ -180,7 +177,7 @@ const RenewJobModal = ({ open, onClose, job }) => {
               {/* Đã chọn: hình tròn xanh dương + dấu check trắng */}
               <span style={{
                 width: 20, height: 20, borderRadius: '50%', background: C.info, flexShrink: 0,
-                ...flex('center'), justifyContent: 'center', boxShadow: '0 0 0 3px #dbeafe'
+                ...flex('center'), justifyContent: 'center', boxShadow: `0 0 0 3px ${COLORS.infoLight}`
               }}>
                 <Check size={12} color={C.white} strokeWidth={3} />
               </span>
@@ -189,7 +186,7 @@ const RenewJobModal = ({ open, onClose, job }) => {
           {error && (
             <div role="alert" style={{
               ...flex('flex-start'), gap: 10, padding: '12px 14px', borderRadius: 12, marginTop: 12,
-              background: C.redBg, border: '1px solid #fbcaca', animation: 'slideDown .2s ease'
+              background: C.redBg, border: `1px solid ${COLORS.redBorderSoft}`, animation: 'slideDown .2s ease'
             }}>
               <AlertCircle size={18} color={C.red} style={{ flexShrink: 0, marginTop: 1 }} />
               <span style={{ ...txt(14, 500, C.red), lineHeight: 1.5 }}>{error}</span>
@@ -233,7 +230,6 @@ const ViewJobModal = ({ open, onClose, job }) => {
   if (!open || !job) return null;
 
   const config = STATUS_STYLE[job.detailedStatus];
-  const StatusIcon = config.icon;
   const sections = [
     { title: 'Mô tả công việc', icon: FileText, text: job.description },
     { title: 'Yêu cầu ứng viên', icon: ListChecks, text: job.requirements },
@@ -272,11 +268,11 @@ const ViewJobModal = ({ open, onClose, job }) => {
             <div style={{ ...flex('center'), gap: 12, flexWrap: 'wrap', marginBottom: 8, paddingRight: 56 }}>
               <h2 style={{ ...txt(28, 700, C.white), lineHeight: 1.25 }}>{job.title}</h2>
               <span style={{
-                // Cùng cỡ nhãn trạng thái phía ứng viên (vd "Sắp diễn ra", "Từ chối")
+                // Cùng cỡ nhãn trạng thái phía ứng viên (vd "Đang diễn ra", "Từ chối")
                 padding: '3px 10px', borderRadius: 999, background: config.bg, color: config.text,
                 fontSize: 12, fontWeight: 600, ...flex('center'), gap: 5, flexShrink: 0
               }}>
-                <StatusIcon size={12} /> {config.label}
+                {config.label}
               </span>
             </div>
             {/* Ngày đăng / hết hạn bọc thẻ kính mờ */}
@@ -291,7 +287,8 @@ const ViewJobModal = ({ open, onClose, job }) => {
                   ...txt(13, 500, C.white)
                 }}>
                   <Calendar size={14} color={C.white} />
-                  {label}: <b style={{ fontWeight: 700 }}>{value}</b>
+                  {/* Nhãn + giá trị chung một khối chữ: chỉ cách nhau một dấu cách, không bị gap của flex */}
+                  <span>{label}: <b style={{ fontWeight: 700 }}>{value}</b></span>
                 </span>
               ))}
             </div>
@@ -657,7 +654,7 @@ const JobFormModal = ({ open, onClose, job, isEdit, onSaved }) => {
             {error && (
               <div style={{
                 ...flex('center'), gap: 8, padding: '12px 14px', borderRadius: 12, marginBottom: 16,
-                background: C.redBg, border: '1px solid #fbcaca', ...txt(14, 500, C.red)
+                background: C.redBg, border: `1px solid ${COLORS.redBorderSoft}`, ...txt(14, 500, C.red)
               }}>
                 <AlertCircle size={16} /> {error}
               </div>
@@ -720,7 +717,7 @@ const DeleteConfirmModal = ({ open, onClose, onConfirm, jobTitle, busy }) => {
         </div>
         <h2 style={{ ...txt(22, 700), marginBottom: 12 }}>Xác nhận xóa</h2>
         <p style={{ ...txt(15, 400, C.gray), marginBottom: 24 }}>
-          Bạn có chắc chắn muốn xóa tin tuyển dụng "<strong>{jobTitle}</strong>"?
+          Bạn có chắc chắn muốn xóa tin tuyển dụng <strong>{jobTitle}</strong>?
           Hành động này không thể hoàn tác.
         </p>
         <div style={{ ...flex('center'), justifyContent: 'center', gap: 12 }}>
@@ -763,15 +760,9 @@ export default function JobManagement() {
   const [notice, setNotice] = useState(null);
   const clearNotice = useCallback(() => setNotice(null), []);
 
-  const [selectedJobs, setSelectedJobs] = useState([]);
   const [viewModalOpen, setViewModalOpen] = useState(false);
   const [editModalOpen, setEditModalOpen] = useState(false);
-  // ?new=1 (từ nút "Đăng tin tuyển dụng" ở trang chủ) → mở sẵn form tạo tin
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [createModalOpen, setCreateModalOpen] = useState(() => searchParams.get('new') === '1');
-  useEffect(() => {
-    if (searchParams.get('new') === '1') setSearchParams({}, { replace: true });
-  }, [searchParams, setSearchParams]);
+  const [createModalOpen, setCreateModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [renewModalOpen, setRenewModalOpen] = useState(false);
   const [selectedJob, setSelectedJob] = useState(null);
@@ -812,11 +803,7 @@ export default function JobManagement() {
   const count = (status) => allJobs.filter(j => j.status === status).length;
   const stats = [
     { icon: Briefcase, label: 'Tổng tin đăng', value: allJobs.length, bgColor: C.grayBg },
-    { icon: TrendingUp, label: 'Đang hoạt động', value: count('active'), bgColor: C.greenBg },
-    { icon: Hourglass, label: 'Chờ duyệt', value: count('pending'), bgColor: C.blueLight },
-    { icon: PauseCircle, label: 'Tạm dừng', value: count('paused'), bgColor: C.yellowBg },
-    { icon: Clock, label: 'Hết hạn', value: count('expired'), bgColor: C.grayBg },
-    { icon: XCircle, label: 'Từ chối duyệt', value: count('rejected'), bgColor: C.redBg }
+    { icon: TrendingUp, label: 'Đang hoạt động', value: count('active'), bgColor: C.greenBg }
   ];
 
   const applyFilters = () => {
@@ -829,39 +816,11 @@ export default function JobManagement() {
     setPage(1);
   };
 
-  const handleCheckJob = (jobId) => {
-    if (selectedJobs.includes(jobId)) {
-      setSelectedJobs(selectedJobs.filter(id => id !== jobId));
-    } else {
-      setSelectedJobs([...selectedJobs, jobId]);
-    }
-  };
-
-  const pageIds = currentJobs.map(j => j.id);
-  const allPageChecked = pageIds.length > 0 && pageIds.every(id => selectedJobs.includes(id));
-  const toggleAllPage = () => {
-    setSelectedJobs(allPageChecked
-      ? selectedJobs.filter(id => !pageIds.includes(id))
-      : [...new Set([...selectedJobs, ...pageIds])]);
-  };
-
-  const handleDeleteSelected = async () => {
-    if (!window.confirm(`Xóa ${selectedJobs.length} tin tuyển dụng đã chọn? Hành động này không thể hoàn tác.`)) return;
-    setBusy(true);
-    const results = await Promise.allSettled(selectedJobs.map(id => jobService.deleteJob(id)));
-    const failed = results.filter(r => r.status === 'rejected').length;
-    setBusy(false);
-    setSelectedJobs([]);
-    showNotice(failed ? `Đã xóa ${results.length - failed} tin, ${failed} tin xóa thất bại` : `Đã xóa ${results.length} tin`, failed ? 'error' : 'success');
-    loadJobs();
-  };
-
   const handleDelete = async () => {
     setBusy(true);
     try {
       await jobService.deleteJob(selectedJob.job_id);
       showNotice('Đã xóa tin tuyển dụng');
-      setSelectedJobs(selectedJobs.filter(id => id !== selectedJob.job_id));
       loadJobs();
     } catch (err) {
       showNotice(err.message, 'error');
@@ -908,7 +867,7 @@ export default function JobManagement() {
 
         <div style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', // 2 hàng x 3 cột
+          gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
           gap: 16,
           marginBottom: 32
         }}>
@@ -970,7 +929,7 @@ export default function JobManagement() {
 
         {/* Thẻ lọc trạng thái: bấm chip là lọc ngay */}
         <div style={{ ...card(), padding: '12px 16px', marginBottom: 24, ...flex('center'), gap: 10, flexWrap: 'wrap' }}>
-          <span style={{ ...txt(14, 600, C.gray), marginRight: 4 }}>Lọc:</span>
+          <span style={{ ...txt(14, 600, C.gray), ...flex('center'), gap: 6, marginRight: 4 }}><Filter size={15} /> Lọc:</span>
           {STATUS_TABS.map(tab => {
             const active = filters.status === tab.id;
             const n = tab.id ? count(tab.id) : allJobs.length;
@@ -1007,38 +966,9 @@ export default function JobManagement() {
         }}>
           {currentJobs.length > 0 ? (
             <>
-              <div style={{
-                padding: '20px 24px',
-                borderBottom: `1px solid ${C.border}`,
-                ...flex('center'),
-                justifyContent: 'space-between'
-              }}>
-                <h2 style={{ ...txt(18, 700) }}>Danh sách tin tuyển dụng ({jobs.length})</h2>
-                {selectedJobs.length > 0 && (
-                  <div style={{ ...flex('center'), gap: 8 }}>
-                    <span style={{ ...txt(14, 500, C.gray) }}>Đã chọn: {selectedJobs.length}</span>
-                    <button
-                      onClick={handleDeleteSelected}
-                      disabled={busy}
-                      style={{
-                        padding: '8px 16px', borderRadius: 8,
-                        border: 'none', background: C.red,
-                        color: C.white, fontSize: 13, fontWeight: 600,
-                        cursor: busy ? 'wait' : 'pointer', ...flex('center'), gap: 6
-                      }}
-                    >
-                      <Trash2 size={14} /> Xóa
-                    </button>
-                  </div>
-                )}
-              </div>
-
               <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr style={{ background: C.grayBg }}>
-                    <th style={{ width: 40, padding: '16px 20px', verticalAlign: 'middle' }}>
-                      <input type="checkbox" checked={allPageChecked} onChange={toggleAllPage} style={CHECKBOX} />
-                    </th>
                     {['TIN TUYỂN DỤNG', 'TRẠNG THÁI', 'NGÀY ĐĂNG', 'NGÀY HẾT HẠN', 'HIỂN THỊ', 'THAO TÁC'].map(h => (
                       <th key={h} style={{
                         ...txt(12, 700, C.gray),
@@ -1054,14 +984,6 @@ export default function JobManagement() {
                 <tbody>
                   {currentJobs.map(job => (
                 <tr key={job.id} style={{ borderTop: `1px solid ${C.border}` }}>
-                  <td style={{ padding: '16px 20px', verticalAlign: 'middle' }}>
-                    <input
-                      type="checkbox"
-                      checked={selectedJobs.includes(job.id)}
-                      onChange={() => handleCheckJob(job.id)}
-                      style={CHECKBOX}
-                    />
-                  </td>
                   <td style={{ padding: '16px 20px' }}>
                     <span style={{ ...txt(14, 600) }}>{job.title}</span>
                   </td>

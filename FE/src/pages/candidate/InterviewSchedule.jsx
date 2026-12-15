@@ -2,8 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   CalendarDays, CalendarClock, CalendarCheck2, Clock, MapPin, MessageCircle, Eye, CalendarPlus,
-  BadgeCheck, ChevronDown
-} from 'lucide-react';
+  BadgeCheck, ChevronDown, Filter } from 'lucide-react';
 import { COLORS, SHADOW } from '../../constants/colors';
 import { flex, txt, card } from '../../utils/styles';
 import { getCurrentUser, getAllEmployers } from '../../services/authService';
@@ -23,7 +22,6 @@ const FILTER_TABS = [
 
 // Trạng thái theo thời gian hiện tại
 const STATUS = {
-  upcoming: { label: 'Sắp diễn ra', bg: C.blueLight, color: C.purple },
   live: { label: 'Đang diễn ra', bg: C.greenBg, color: C.green },
   past: { label: 'Đã kết thúc', bg: C.grayBg, color: C.gray }
 };
@@ -114,84 +112,104 @@ const StatCard = ({ icon, label, value, bgColor }) => {
   );
 };
 
+// Nhãn nhỏ dưới tiêu đề — cùng kiểu trang Việc đã ứng tuyển
+const Chip = ({ icon: Icon, children, color }) => (
+  <span style={{
+    display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 10px', borderRadius: 999,
+    background: C.grayBg, color: color || C.darkGray, fontSize: 12, fontWeight: 500, whiteSpace: 'nowrap'
+  }}>
+    {Icon && <Icon size={13} color={color || C.gray} />} {children}
+  </span>
+);
+
+// Thẻ phỏng vấn — cùng bố cục thẻ ở trang Việc đã ứng tuyển:
+// icon | tiêu đề + công ty | nhãn giờ; chân thẻ: địa điểm + nút (thẻ trải toàn chiều ngang)
 const InterviewCard = ({ iv, now, onView, onMessage }) => {
   const [hover, setHover] = useState(false);
   const status = statusOf(iv, now);
   const st = STATUS[status];
   const muted = status === 'past';
+  const timeTone = status === 'live'
+    ? { bg: C.greenBg, color: C.green }
+    : muted ? { bg: C.grayBg, color: C.gray } : { bg: C.blueLight, color: C.purple };
 
   return (
     <div
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
       style={{
-        ...card(), padding: 18, display: 'flex', gap: 18, alignItems: 'stretch',
-        borderColor: hover ? C.blueBorder : C.border, boxShadow: hover ? SHADOW.md : SHADOW.sm,
+        background: C.white, borderRadius: 16, minWidth: 0,
+        border: `1px solid ${hover ? C.blueBorder : C.border}`,
+        boxShadow: hover ? SHADOW.md : SHADOW.sm,
+        transform: hover ? 'translateY(-2px)' : 'none',
         transition: 'all .2s ease', opacity: muted ? 0.8 : 1,
-        borderLeft: `4px solid ${status === 'live' ? C.green : muted ? C.border : C.purple}`
+        padding: 20, display: 'flex', flexDirection: 'column', gap: 14
       }}
     >
-      {/* Nội dung */}
-      <div style={{ flex: 1, minWidth: 0, ...flex('stretch', 'column'), gap: 10 }}>
-        <div style={{ minWidth: 0, ...flex('flex-start'), justifyContent: 'space-between', gap: 12 }}>
-        <div style={{ minWidth: 0 }}>
-          {/* Tiêu đề + nhãn trạng thái ngay bên cạnh */}
-          <div style={{ ...flex('center'), gap: 10, minWidth: 0 }}>
-            <h3 style={{
-              ...txt(16, 700, hover ? C.purple : C.navy), lineHeight: 1.35, transition: 'color .2s ease',
-              overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0
-            }}>
-              Phỏng vấn: {iv.title}
-            </h3>
-            <span style={{
-              padding: '3px 10px', borderRadius: 999, background: st.bg, color: st.color,
-              fontSize: 12, fontWeight: 600, flexShrink: 0, whiteSpace: 'nowrap'
-            }}>
-              {st.label}
+      {/* Icon vuông cố định 48px, căn giữa theo khối tiêu đề + tên công ty */}
+      <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+        <div style={{
+          width: 48, height: 48, borderRadius: 12, flexShrink: 0,
+          background: status === 'live' ? C.greenBg : C.blueLight, ...flex('center'), justifyContent: 'center'
+        }}>
+          <CalendarClock size={22} color={status === 'live' ? C.green : C.purple} />
+        </div>
+        <div style={{ flex: 1, minWidth: 0, minHeight: 44, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+          <h3 style={{
+            fontSize: 16, fontWeight: 700, color: hover ? C.purple : C.navy, margin: 0, lineHeight: 1.35,
+            overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', transition: 'color .2s ease'
+          }}>
+            {iv.title}
+          </h3>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 2 }}>
+            <span style={{ fontSize: 13, color: C.gray, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {iv.company}
             </span>
-          </div>
-          <div style={{ ...flex('center'), gap: 5, marginTop: 2 }}>
-            <span style={{ ...txt(13, 400, C.gray), overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{iv.company}</span>
             {iv.companyVerified && <BadgeCheck size={14} color={C.purple} />}
           </div>
         </div>
-        {/* Nhãn giờ phỏng vấn ở góc phải trên */}
+        {/* Giờ phỏng vấn ở góc phải, cùng vị trí nhãn trạng thái của thẻ ứng tuyển */}
         <span style={{
-          // Cùng cỡ nhãn trạng thái "Sắp diễn ra"
-          ...flex('center'), gap: 5, padding: '3px 10px', borderRadius: 999, flexShrink: 0, whiteSpace: 'nowrap',
-          background: muted ? C.grayBg : C.blueLight, color: muted ? C.gray : C.purple, fontSize: 12, fontWeight: 600
+          alignSelf: 'flex-start', padding: '4px 12px', borderRadius: 999, flexShrink: 0,
+          background: timeTone.bg, color: timeTone.color, fontSize: 12, fontWeight: 600,
+          display: 'inline-flex', alignItems: 'center', gap: 5, whiteSpace: 'nowrap'
         }}>
           <Clock size={12} /> {fmtTime(iv.start)} - {fmtTime(iv.end)}
         </span>
-        </div>
+      </div>
 
-        <div style={{
-          ...flex('center'), justifyContent: 'space-between', gap: 12, flexWrap: 'wrap',
-          paddingTop: 10, borderTop: `1px solid ${C.border}`, marginTop: 'auto'
+      {/* Nhãn trạng thái — sắp diễn ra là mặc định nên không cần nhãn */}
+      {status !== 'upcoming' && (
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <Chip color={st.color}>{st.label}</Chip>
+        </div>
+      )}
+
+      <div style={{
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
+        paddingTop: 14, borderTop: `1px solid ${C.border}`
+      }}>
+        {/* Địa điểm: chữ đậm tím, cùng kiểu dòng lương ở thẻ ứng tuyển */}
+        <span style={{
+          fontSize: 15, fontWeight: 700, color: C.purple, display: 'flex', alignItems: 'center', gap: 6, minWidth: 0
         }}>
-          {/* Địa chỉ bọc thẻ */}
-          <span style={{
-            ...txt(13, 500, C.darkGray), ...flex('center'), gap: 6, minWidth: 0, maxWidth: '100%',
-            height: 34, boxSizing: 'border-box', padding: '0 12px', borderRadius: 10, background: C.grayBg, border: `1px solid ${C.border}`
-          }}>
-            <MapPin size={14} color={C.purple} style={{ flexShrink: 0 }} />
-            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {iv.location || 'Địa điểm sẽ được nhà tuyển dụng thông báo'}
-            </span>
+          <MapPin size={16} style={{ flexShrink: 0 }} />
+          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {iv.location || 'Chưa cập nhật'}
           </span>
-          <div style={{ ...flex('center'), gap: 8, flexShrink: 0 }}>
-            {status !== 'past' && (
-              <button onClick={() => downloadIcs(iv)} title="Tải file lịch (.ics)" style={btn('ghost')}>
-                <CalendarPlus size={14} /> Thêm vào lịch
-              </button>
-            )}
-            <button onClick={() => onView(iv)} disabled={!iv.job} style={btn('ghost', !iv.job)}>
-              <Eye size={14} /> Xem tin
+        </span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+          {status !== 'past' && (
+            <button onClick={() => downloadIcs(iv)} title="Tải file lịch (.ics)" style={btn('ghost')}>
+              <CalendarPlus size={14} /> Thêm vào lịch
             </button>
-            <button onClick={() => onMessage(iv)} disabled={!iv.emp_id} style={btn('primary', !iv.emp_id)}>
-              <MessageCircle size={14} /> Nhắn tin
-            </button>
-          </div>
+          )}
+          <button onClick={() => onView(iv)} disabled={!iv.job} style={btn('ghost', !iv.job)}>
+            <Eye size={14} /> Xem tin
+          </button>
+          <button onClick={() => onMessage(iv)} disabled={!iv.emp_id} style={btn('primary', !iv.emp_id)}>
+            <MessageCircle size={14} /> Nhắn tin
+          </button>
         </div>
       </div>
     </div>
@@ -283,7 +301,7 @@ export default function InterviewSchedule() {
 
         {/* Thẻ lọc */}
         <div style={{ ...card(), padding: '12px 16px', marginBottom: 24, ...flex('center'), gap: 10, flexWrap: 'wrap' }}>
-          <span style={{ ...txt(14, 600, C.gray), marginRight: 4 }}>Hiển thị:</span>
+          <span style={{ ...txt(14, 600, C.gray), ...flex('center'), gap: 6, marginRight: 4 }}><Filter size={15} /> Hiển thị:</span>
           {FILTER_TABS.map(tab => {
             const active = filter === tab.id;
             return (
@@ -344,16 +362,10 @@ export default function InterviewSchedule() {
                     onClick={() => toggleDay(key)}
                     aria-expanded={!isCollapsed}
                     style={{
-                      ...card(), width: '100%', padding: '12px 16px', marginBottom: isCollapsed ? 0 : 12,
+                      ...card(), width: '100%', padding: '18px 20px', marginBottom: isCollapsed ? 0 : 12,
                       ...flex('center'), gap: 10, cursor: 'pointer', textAlign: 'left'
                     }}
                   >
-                    <span style={{
-                      width: 32, height: 32, borderRadius: 9, background: C.blueLight, flexShrink: 0,
-                      ...flex('center'), justifyContent: 'center'
-                    }}>
-                      <CalendarDays size={17} color={C.purple} />
-                    </span>
                     <h2 style={{ ...txt(16, 700), textTransform: 'capitalize' }}>
                       {group.date.toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' })}
                     </h2>

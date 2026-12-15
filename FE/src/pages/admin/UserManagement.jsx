@@ -1,11 +1,10 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import {
-  Users, CheckCircle, Clock, Search, Eye, Trash2, User, Heart, Calendar, Phone, Mail, MapPin
-} from 'lucide-react';
+  Users, CheckCircle, Clock, Search, Eye, Trash2, User, Heart, Calendar, Phone, Mail, MapPin, Filter } from 'lucide-react';
 import { flex, txt, card, field } from '../../utils/styles';
 import { COLORS, TILE_GRADIENTS } from '../../constants/colors';
 import { PAGE_BTN_STYLE } from '../../constants/pageBtnStyle';
-import { getAllCandidates, deleteCandidate } from '../../services/authService';
+import { getAllCandidates, deleteCandidate, setCandidateLocked } from '../../services/authService';
 import { timeAgo, normalize } from '../../utils/jobFormat';
 import PageHeader from '../../components/PageHeader';
 import { ProfileDialog, ProfileCard, TileGrid, InfoTile, EmailText } from '../../components/ProfileKit';
@@ -20,7 +19,6 @@ const UserDetailModal = ({ open, onClose, user }) => {
   if (!open || !user) return null;
   const verified = user.status === 'verified';
   const fields = [
-    { icon: User, label: 'Họ và tên', value: user.name },
     { icon: Heart, label: 'Giới tính', value: GENDER_LABELS[user.gender] || user.gender },
     { icon: Calendar, label: 'Ngày sinh', value: user.dob ? new Date(user.dob).toLocaleDateString('vi-VN') : '' },
     { icon: Phone, label: 'Số điện thoại', value: user.phone },
@@ -37,10 +35,7 @@ const UserDetailModal = ({ open, onClose, user }) => {
         verified={verified}
         badges={[
           { icon: User, label: 'Ứng viên', tone: 'purple' },
-          verified
-            ? { icon: CheckCircle, label: 'Email đã xác thực', tone: 'green' }
-            : { icon: Clock, label: 'Chờ xác thực email', tone: 'orange' },
-          { icon: Calendar, label: `Đăng ký ${user.createdDate}`, tone: 'purple' }
+          ...(verified ? [] : [{ icon: Clock, label: 'Chờ xác thực email', tone: 'orange' }])
         ]}
       >
         <TileGrid>
@@ -128,6 +123,29 @@ const STATUS_STYLE = {
 const initials = (name) =>
   (name || '?').trim().split(/\s+/).slice(-2).map(w => w[0]).join('').toUpperCase();
 
+// Công tắc khóa tài khoản: bật (đỏ) = đã khóa
+const LockSwitch = ({ checked, disabled, onChange }) => (
+  <button
+    type="button"
+    role="switch"
+    aria-checked={checked}
+    title={checked ? 'Đã khóa — bấm để mở khóa' : 'Đang hoạt động — bấm để khóa'}
+    onClick={onChange}
+    disabled={disabled}
+    style={{
+      width: 44, height: 24, borderRadius: 999, border: 'none', padding: 2, flexShrink: 0,
+      background: checked ? C.red : C.border, transition: 'background .2s',
+      cursor: disabled ? 'wait' : 'pointer', opacity: disabled ? 0.6 : 1
+    }}
+  >
+    <span style={{
+      display: 'block', width: 20, height: 20, borderRadius: '50%', background: C.white,
+      boxShadow: '0 1px 3px rgba(15, 23, 42, 0.25)',
+      transform: checked ? 'translateX(20px)' : 'translateX(0)', transition: 'transform .2s'
+    }} />
+  </button>
+);
+
 // Ứng viên từ BE → dòng trong bảng
 const toRow = (c) => {
   const status = c.is_verified ? 'verified' : 'pending';
@@ -143,6 +161,7 @@ const toRow = (c) => {
     statusLabel: STATUS_STYLE[status].label,
     statusColor: STATUS_STYLE[status].bg,
     statusText: STATUS_STYLE[status].text,
+    locked: !!c.is_locked,
     createdDate: formatDate(c.created_at),
     createdIso: c.created_at ? String(c.created_at).slice(0, 10) : '',
     lastLogin: timeAgo(c.updated_at || c.created_at),
@@ -153,7 +172,6 @@ const toRow = (c) => {
 
 
 // Checkbox trong bảng: to hơn, màu tím (cùng kiểu trang Tin tuyển dụng)
-const CHECKBOX = { width: 18, height: 18, margin: 0, display: 'block', cursor: 'pointer', accentColor: C.purple };
 
 const STATUS_TABS = [
   { id: '', label: 'Tất cả' },
@@ -166,12 +184,10 @@ export default function UserManagement() {
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState(null);
   const clearNotice = useCallback(() => setNotice(null), []);
-  const [busy, setBusy] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [dateFilter, setDateFilter] = useState('');
   const [filters, setFilters] = useState({ q: '', status: '', date: '' });
 
-  const [selectedUsers, setSelectedUsers] = useState([]);
   const [viewModalOpen, setViewModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
@@ -219,40 +235,31 @@ export default function UserManagement() {
     setPage(1);
   };
 
-  const handleCheckUser = (userId) => {
-    if (selectedUsers.includes(userId)) {
-      setSelectedUsers(selectedUsers.filter(id => id !== userId));
-    } else {
-      setSelectedUsers([...selectedUsers, userId]);
+  const [lockingId, setLockingId] = useState(null);
+
+  // Khóa / mở khóa: cập nhật ngay trên bảng, lỗi thì trả lại trạng thái cũ
+  const toggleLock = async (user) => {
+    const locked = !user.locked;
+    setLockingId(user.id);
+    setUsers(list => list.map(u => (u.id === user.id ? { ...u, locked } : u)));
+    try {
+      await setCandidateLocked(user.id, locked);
+      setNotice({ type: 'success', text: `Đã ${locked ? 'khóa' : 'mở khóa'} tài khoản ${user.name}` });
+    } catch (err) {
+      setUsers(list => list.map(u => (u.id === user.id ? { ...u, locked: !locked } : u)));
+      setNotice({ type: 'error', text: `Không ${locked ? 'khóa' : 'mở khóa'} được tài khoản: ${err.message}` });
+    } finally {
+      setLockingId(null);
     }
   };
 
-  const pageIds = currentUsers.map(u => u.id);
-  const allPageChecked = pageIds.length > 0 && pageIds.every(id => selectedUsers.includes(id));
-  const toggleAllPage = () => {
-    setSelectedUsers(allPageChecked
-      ? selectedUsers.filter(id => !pageIds.includes(id))
-      : [...new Set([...selectedUsers, ...pageIds])]);
-  };
-
-
   const deleteUsers = async (list) => {
-    setBusy(true);
     const results = await Promise.allSettled(list.map(u => deleteCandidate(u.email)));
     const failed = results.filter(r => r.status === 'rejected').length;
-    setBusy(false);
     setNotice(failed
       ? { type: 'error', text: `Đã xóa ${list.length - failed} tài khoản, ${failed} tài khoản xóa thất bại` }
       : { type: 'success', text: `Đã xóa ${list.length} tài khoản` });
-    setSelectedUsers(ids => ids.filter(id => !list.some(u => u.id === id)));
     reload();
-  };
-
-  const handleDeleteSelected = () => {
-    const list = users.filter(u => selectedUsers.includes(u.id));
-    if (!list.length) return;
-    if (!window.confirm(`Xóa ${list.length} tài khoản đã chọn? Toàn bộ hồ sơ ứng tuyển của họ cũng sẽ bị xóa.`)) return;
-    deleteUsers(list);
   };
 
   return (
@@ -327,7 +334,7 @@ export default function UserManagement() {
 
         {/* Thẻ lọc trạng thái: bấm chip là lọc ngay */}
         <div style={{ ...card(), padding: '12px 16px', marginBottom: 24, ...flex('center'), gap: 10, flexWrap: 'wrap' }}>
-          <span style={{ ...txt(14, 600, C.gray), marginRight: 4 }}>Lọc:</span>
+          <span style={{ ...txt(14, 600, C.gray), ...flex('center'), gap: 6, marginRight: 4 }}><Filter size={15} /> Lọc:</span>
           {STATUS_TABS.map(tab => {
             const active = filters.status === tab.id;
             const n = tab.id ? users.filter(u => u.status === tab.id).length : users.length;
@@ -364,49 +371,10 @@ export default function UserManagement() {
         }}>
           {currentUsers.length > 0 ? (
             <>
-              <div style={{
-                padding: '20px 24px',
-                borderBottom: `1px solid ${C.border}`,
-                ...flex('center'),
-                justifyContent: 'space-between'
-              }}>
-                <h2 style={{ ...txt(18, 700) }}>
-                  Danh sách người dùng ({displayUsers.length.toLocaleString()})
-                </h2>
-                {selectedUsers.length > 0 && (
-                  <div style={{ ...flex('center'), gap: 12 }}>
-                    <span style={{ ...txt(14, 500, C.gray) }}>
-                      Đã chọn: {selectedUsers.length}
-                    </span>
-                    <button
-                      onClick={handleDeleteSelected}
-                      disabled={busy}
-                      style={{
-                        padding: '8px 16px',
-                        borderRadius: 8,
-                        border: 'none',
-                        background: C.red,
-                        color: C.white,
-                        fontSize: 13,
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                        ...flex('center'),
-                        gap: 6
-                      }}
-                    >
-                      <Trash2 size={14} /> Xóa
-                    </button>
-                  </div>
-                )}
-              </div>
-
               <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr style={{ background: C.grayBg }}>
-                    <th style={{ width: 40, padding: '16px 20px' }}>
-                      <input type="checkbox" checked={allPageChecked} onChange={toggleAllPage} style={CHECKBOX} />
-                    </th>
-                    {['NGƯỜI DÙNG', 'TRẠNG THÁI', 'NGÀY TẠO', 'CẬP NHẬT', 'THAO TÁC'].map(h => (
+                    {['NGƯỜI DÙNG', 'TRẠNG THÁI', 'NGÀY TẠO', 'CẬP NHẬT', 'KHÓA', 'THAO TÁC'].map(h => (
                       <th key={h} style={{
                         ...txt(12, 700, C.gray),
                         textAlign: 'left',
@@ -421,14 +389,6 @@ export default function UserManagement() {
                 <tbody>
                   {currentUsers.map(user => (
                     <tr key={user.id} style={{ borderTop: `1px solid ${C.border}` }}>
-                      <td style={{ padding: '16px 20px' }}>
-                        <input
-                          type="checkbox"
-                          checked={selectedUsers.includes(user.id)}
-                          onChange={() => handleCheckUser(user.id)}
-                          style={CHECKBOX}
-                        />
-                      </td>
                       <td style={{ padding: '16px 20px' }}>
                         <div style={{ ...flex('center'), gap: 12 }}>
                           <div style={{
@@ -464,6 +424,13 @@ export default function UserManagement() {
                       </td>
                       <td style={{ padding: '16px 20px' }}>
                         <span style={{ ...txt(14, 400) }}>{user.lastLogin}</span>
+                      </td>
+                      <td style={{ padding: '16px 20px' }}>
+                        <LockSwitch
+                          checked={user.locked}
+                          disabled={lockingId === user.id}
+                          onChange={() => toggleLock(user)}
+                        />
                       </td>
                       <td style={{ padding: '16px 20px' }}>
                         <div style={{ ...flex('center'), gap: 8 }}>

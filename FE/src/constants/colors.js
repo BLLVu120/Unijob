@@ -58,15 +58,19 @@ export const COLORS = {
   redDark: '#dc2626',
   redBorder: '#fecaca',
   greenDark: '#047857',
+  greenLight: '#22c55e',
   info: '#2563eb',
-  redBorderStrong: '#fca5a5',
-  amberBorderStrong: '#fcd34d',
-  cyanBorder: '#a5e7f5',
-  violetBorder: '#c9c1fe',
-  orangeBorder: '#fdc89a',
+  infoLight: '#dbeafe',
+  redBorderSoft: '#fbcaca', // viền hộp báo lỗi
+  orangeBorder: '#fed7aa',
+  orangeDeep: '#c2410c',
+  amberBorderDark: '#fcd34d',
+  yellowStrong: '#eab308',
 
   // Phụ
-  cyan: '#0ea5e9'
+  cyan: '#0ea5e9',
+  cyanDark: '#0e7490',
+  purpleDeep: '#3b2db5'
 };
 
 // Bo góc, đổ bóng dùng chung
@@ -90,18 +94,43 @@ export const GRADIENT = {
   warning: 'linear-gradient(135deg, #f97316 0%, #fbbf24 100%)',
   cyan: 'linear-gradient(135deg, #0891b2 0%, #22d3ee 100%)',
   highlight: 'linear-gradient(90deg, #fde68a 0%, #f9a8d4 100%)',
-  // Nền tối xanh than (khác tông tím của GRADIENT.dark)
-  night: 'linear-gradient(160deg, #1c2541 0%, #233a6e 55%, #2b55a8 100%)'
+  pink: 'linear-gradient(135deg, #ec4899 0%, #f472b6 100%)',
+  blue: 'linear-gradient(135deg, #2563eb 0%, #60a5fa 100%)',
+  violet: 'linear-gradient(135deg, #9333ea 0%, #c084fc 100%)',
+  successDeep: 'linear-gradient(135deg, #047857 0%, #10b981 55%, #34d399 100%)',
+  successBright: 'linear-gradient(135deg, #059669 0%, #10b981 55%, #34d399 100%)',
+  neutral: 'linear-gradient(135deg, #475569 0%, #64748b 55%, #94a3b8 100%)',
+
+  // Thông báo (Toast)
+  toastSuccess: 'linear-gradient(135deg, #047857 0%, #059669 55%, #10b981 100%)',
+  toastError: 'linear-gradient(135deg, #b91c1c 0%, #dc2626 55%, #ef4444 100%)',
+  toastWarning: 'linear-gradient(135deg, #c2410c 0%, #ea580c 55%, #f97316 100%)',
+
+  // Nền nhạt cho trang / thẻ
+  authHero: 'linear-gradient(150deg, #0b0e1c 0%, #1e1b4b 55%, #4334c9 100%)',
+  pagePurple: 'linear-gradient(180deg, #f4f2ff 0%, #f8f9fc 60%)',
+  pageGreen: 'linear-gradient(180deg, #effbf5 0%, #f8f9fc 60%)',
+  purpleSoft: 'linear-gradient(160deg, #ebe7ff 0%, #f5f3ff 55%, #ffffff 100%)',
+  warningSoft: 'linear-gradient(160deg, #fffbeb 0%, #ffffff 100%)',
+
+  // Gói dịch vụ (trang Subscription): thẻ gói hiện tại và thẻ chọn gói
+  planBasic: 'linear-gradient(135deg, #164e63 0%, #0e7490 50%, #0891b2 100%)',
+  planProfessional: 'linear-gradient(135deg, #2e1f8f 0%, #4334c9 50%, #6d5dfc 100%)',
+  planEnterprise: 'linear-gradient(135deg, #7c2d12 0%, #c2410c 50%, #ea580c 100%)',
+  planNone: 'linear-gradient(135deg, #1e293b 0%, #334155 100%)',
+  planCardBasic: 'linear-gradient(150deg, #0e7490 0%, #0891b2 55%, #06b6d4 100%)',
+  planCardProfessional: 'linear-gradient(150deg, #3b2db5 0%, #5b4bf0 55%, #7c6dff 100%)',
+  planCardEnterprise: 'linear-gradient(150deg, #c2410c 0%, #ea580c 55%, #f97316 100%)'
 };
 
 // Màu gradient cho các ô thông tin ở trang hồ sơ (theo thứ tự)
 export const TILE_GRADIENTS = [
-  'linear-gradient(135deg, #6d5dfc 0%, #9a8cff 100%)',
-  'linear-gradient(135deg, #ec4899 0%, #f472b6 100%)',
-  'linear-gradient(135deg, #f97316 0%, #fbbf24 100%)',
-  'linear-gradient(135deg, #0891b2 0%, #22d3ee 100%)',
-  'linear-gradient(135deg, #2563eb 0%, #60a5fa 100%)',
-  'linear-gradient(135deg, #059669 0%, #34d399 100%)'
+  GRADIENT.purple,
+  GRADIENT.pink,
+  GRADIENT.warning,
+  GRADIENT.cyan,
+  GRADIENT.blue,
+  GRADIENT.success
 ];
 
 // Bảng màu nền tối (thanh bên quản trị, chân trang)

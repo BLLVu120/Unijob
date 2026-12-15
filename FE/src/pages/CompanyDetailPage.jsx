@@ -92,48 +92,45 @@ export default function CompanyDetailPage() {
   const website = employer.website;
   const meta = [
     employer.field && { icon: Layers, text: employer.field },
-    employer.scope && { icon: Users, text: employer.scope },
-    employer.address && { icon: MapPin, text: employer.address }
+    employer.scope && { icon: Users, text: employer.scope }
   ].filter(Boolean);
 
   return (
     <div style={{ fontFamily: "'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif", background: C.grayBg, minHeight: '100vh', paddingBottom: 64 }}>
-      <div style={{ background: C.white, borderBottom: `1px solid ${C.border}` }}>
-        <div style={{ height: 160, background: GRADIENT.hero, position: 'relative', overflow: 'hidden' }}>
-          <div style={{ position: 'absolute', width: 360, height: 360, borderRadius: '50%', background: 'rgba(255,255,255,0.08)', top: -180, right: 80 }} />
-          <div style={{ position: 'absolute', width: 220, height: 220, borderRadius: '50%', background: 'rgba(255,255,255,0.06)', bottom: -140, left: 120 }} />
-        </div>
-        <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 32px 28px', position: 'relative' }}>
-          <div style={{ ...flex('flex-start'), justifyContent: 'space-between', gap: 24 }}>
-            {/* Logo giãn theo chiều cao khối thông tin: đáy logo chạm đúng hàng ngành / quy mô / địa chỉ */}
-            <div style={{ ...flex('flex-end'), gap: 22, minWidth: 0 }}>
+      {/* Khối đầu trang: nền gradient tím (chữ trắng) + vòng tròn trang trí */}
+      <div style={{ background: GRADIENT.hero, position: 'relative', overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', width: 360, height: 360, borderRadius: '50%', background: 'rgba(255,255,255,0.08)', top: -180, right: 80, pointerEvents: 'none' }} />
+        <div style={{ position: 'absolute', width: 220, height: 220, borderRadius: '50%', background: 'rgba(255,255,255,0.06)', bottom: -140, left: 120, pointerEvents: 'none' }} />
+        <div style={{ maxWidth: 1200, margin: '0 auto', padding: '28px 32px', position: 'relative' }}>
+          {/* Logo + thông tin bên trái, nút Website bên phải; tất cả căn giữa theo chiều dọc */}
+          <div style={{ ...flex('center'), justifyContent: 'space-between', gap: 24 }}>
+            <div style={{ ...flex('center'), gap: 22, minWidth: 0 }}>
               <div style={{
-                width: 136, height: 136, borderRadius: 26, background: C.white, padding: 6, flexShrink: 0, boxShadow: SHADOW.md,
-                marginTop: -54
+                width: 124, height: 124, borderRadius: 28, background: 'rgba(255,255,255,0.5)', padding: 6, flexShrink: 0, boxShadow: SHADOW.md
               }}>
                 <div style={{
-                  width: '100%', height: '100%', borderRadius: 20, background: GRADIENT.primary,
+                  width: '100%', height: '100%', borderRadius: 22, background: GRADIENT.primary,
                   ...flex('center'), justifyContent: 'center'
                 }}>
                   <span style={{ ...txt(38, 800, C.white) }}>{getInitials(employer.emp_name, 'start')}</span>
                 </div>
               </div>
-              <div style={{ paddingTop: 16, minWidth: 0 }}>
-                <div style={{ ...flex('center'), gap: 12, marginBottom: 8 }}>
-                  <h1 style={{ ...txt(28, 800), lineHeight: 1.2 }}>{employer.emp_name}</h1>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ ...flex('center'), gap: 10, marginBottom: 10 }}>
+                  <h1 style={{ ...txt(26, 800, C.white), lineHeight: 1.2 }}>{employer.emp_name}</h1>
                   {employer.is_verified && (
                     <span title="Đã xác thực" style={{ display: 'inline-flex', flexShrink: 0 }}>
-                      <BadgeCheck size={24} color={C.purple} />
+                      <BadgeCheck size={22} color={C.white} />
                     </span>
                   )}
                 </div>
                 <div style={{ ...flex('center'), gap: 8, flexWrap: 'wrap' }}>
                   {meta.map(({ icon: Icon, text }) => (
                     <span key={text} style={{
-                      ...txt(13, 500, C.darkGray), ...flex('center'), gap: 6, padding: '5px 12px',
-                      borderRadius: 999, background: C.grayBg, border: `1px solid ${C.border}`
+                      ...txt(13, 500, C.white), ...flex('center'), gap: 6, height: 28, padding: '0 12px',
+                      borderRadius: 999, background: 'rgba(255,255,255,0.16)', border: '1px solid rgba(255,255,255,0.3)'
                     }}>
-                      <Icon size={15} /> {text}
+                      <Icon size={14} /> {text}
                     </span>
                   ))}
                 </div>
@@ -145,30 +142,14 @@ export default function CompanyDetailPage() {
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{
-                  height: 44, padding: '0 18px', borderRadius: 12, border: `1px solid ${C.border}`, background: C.white,
-                  ...flex('center'), gap: 8, ...txt(14, 600), textDecoration: 'none', flexShrink: 0, marginTop: 18
+                  height: 44, padding: '0 18px', borderRadius: 12, border: 'none', background: C.white,
+                  ...flex('center'), gap: 8, ...txt(14, 600), textDecoration: 'none', flexShrink: 0,
+                  boxShadow: '0 6px 16px rgba(15, 23, 42, 0.15)'
                 }}
               >
                 <Globe size={16} color={C.purple} /> Website
               </a>
             )}
-          </div>
-
-          <div style={{ display: 'flex', gap: 12, marginTop: 24 }}>
-            {[
-              { icon: Briefcase, value: allJobs.length, label: 'việc đang tuyển' },
-              { icon: Star, value: feedbacks.length ? avgRating.toFixed(1) : '—', label: `điểm đánh giá (${feedbacks.length})` },
-              { icon: Building2, value: employer.is_verified ? 'Có' : 'Chưa', label: 'xác thực doanh nghiệp' }
-            ].map(({ icon: Icon, value, label }) => (
-              <div key={label} style={{ ...flex('center'), gap: 10, padding: '12px 18px', borderRadius: 14, background: C.grayBg }}>
-                <Icon size={18} color={C.purple} />
-                {/* Số liệu và chữ mô tả đứng sát nhau như một cụm */}
-                <span style={{ ...flex('baseline'), gap: 5 }}>
-                  <span style={{ ...txt(15, 700) }}>{value}</span>
-                  <span style={{ ...txt(14, 400, C.gray) }}>{label}</span>
-                </span>
-              </div>
-            ))}
           </div>
         </div>
       </div>
@@ -246,13 +227,13 @@ export default function CompanyDetailPage() {
               </div>
             ) : (
               <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 14 }}>
-                {jobs.map(job => <JobCard key={job.job_id} job={job} hideCompany />)}
+                {jobs.map(job => <JobCard key={job.job_id} job={job} hideCompany hideIcon />)}
               </div>
             )}
 
             {totalPages > 1 && (
               <div style={{ ...flex('center'), justifyContent: 'center', gap: 12, marginTop: 20 }}>
-                <button
+                <button aria-label="Trang trước"
                   onClick={() => setPage(p => Math.max(1, p - 1))}
                   disabled={page <= 1}
                   style={{ width: 36, height: 36, borderRadius: 10, border: `1px solid ${C.border}`, background: C.white, cursor: 'pointer', opacity: page <= 1 ? 0.45 : 1, ...flex('center'), justifyContent: 'center' }}
@@ -260,7 +241,7 @@ export default function CompanyDetailPage() {
                   <ChevronLeft size={18} />
                 </button>
                 <span style={{ ...txt(14, 500, C.gray) }}>{page}/{totalPages}</span>
-                <button
+                <button aria-label="Trang sau"
                   onClick={() => setPage(p => Math.min(totalPages, p + 1))}
                   disabled={page >= totalPages}
                   style={{ width: 36, height: 36, borderRadius: 10, border: `1px solid ${C.border}`, background: C.white, cursor: 'pointer', opacity: page >= totalPages ? 0.45 : 1, ...flex('center'), justifyContent: 'center' }}

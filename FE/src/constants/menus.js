@@ -1,9 +1,9 @@
 import {
   User, Bookmark, Send, MessageSquare, Lock, Building2, FileText, Users,
-  CreditCard, Receipt, ShieldCheck, CalendarDays
+  CreditCard, Receipt, CalendarDays
 } from 'lucide-react';
 
-// Menu khu vực nhà tuyển dụng / ứng viên (dùng cho Navbar và Sidebar)
+// Menu khu vực nhà tuyển dụng (DarkSidebar) / ứng viên (Navbar + Sidebar)
 export const EMPLOYER_MENU = [
   { icon: Building2, label: 'Hồ sơ công ty', path: '/employer/company-profile' },
   { icon: FileText, label: 'Tin tuyển dụng', path: '/employer/jobs' },
@@ -11,7 +11,6 @@ export const EMPLOYER_MENU = [
   { icon: MessageSquare, label: 'Tin nhắn', path: '/employer/messages' },
   { icon: CreditCard, label: 'Gói dịch vụ', path: '/employer/subscription' },
   { icon: Receipt, label: 'Lịch sử giao dịch', path: '/employer/transactions' },
-  { icon: ShieldCheck, label: 'Xác thực doanh nghiệp', path: '/employer/verification' },
   { icon: Lock, label: 'Đổi mật khẩu', path: '/employer/change-password' }
 ];
 

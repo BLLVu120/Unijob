@@ -8,7 +8,7 @@ export default function NotFoundPage() {
       code="404"
       icon={Compass}
       title="Không tìm thấy trang"
-      message="Trang bạn tìm không tồn tại hoặc đã được chuyển sang địa chỉ khác. Hãy kiểm tra lại đường dẫn, hoặc bắt đầu lại từ trang chủ."
+      message="Trang bạn tìm không tồn tại hoặc đã được chuyển sang địa chỉ khác."
     />
   );
 }

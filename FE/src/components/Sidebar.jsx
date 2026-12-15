@@ -1,17 +1,17 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { COLORS, GRADIENT } from '../constants/colors';
-import { EMPLOYER_MENU, CANDIDATE_MENU } from '../constants/menus';
+import { CANDIDATE_MENU } from '../constants/menus';
 import { getInitials } from '../utils/textUtils';
 import { getCurrentUser } from '../services/authService';
 
 const C = COLORS;
 
-// Thanh bên của khu vực ứng viên / nhà tuyển dụng (nằm dưới Navbar)
-const Sidebar = ({ isEmployer }) => {
+// Thanh bên của khu vực ứng viên (nằm dưới Navbar); nhà tuyển dụng dùng DarkSidebar
+const Sidebar = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const user = getCurrentUser();
-  const nav = isEmployer ? EMPLOYER_MENU : CANDIDATE_MENU;
+  const nav = CANDIDATE_MENU;
 
   return (
     <aside style={{
@@ -27,9 +27,6 @@ const Sidebar = ({ isEmployer }) => {
       flexDirection: 'column',
       padding: '20px 14px'
     }}>
-      <p style={{ fontSize: 11, fontWeight: 700, color: C.grayLight, letterSpacing: '.08em', padding: '0 12px 8px' }}>
-        QUẢN LÝ
-      </p>
       <nav style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
         {nav.map(item => {
           const Icon = item.icon;
@@ -69,7 +66,7 @@ const Sidebar = ({ isEmployer }) => {
           <p style={{ fontSize: 14, fontWeight: 700, color: C.navy, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {user?.name}
           </p>
-          <p style={{ fontSize: 12, color: C.gray }}>{isEmployer ? 'Nhà tuyển dụng' : 'Ứng viên'}</p>
+          <p style={{ fontSize: 12, color: C.gray }}>Ứng viên</p>
         </div>
       </div>
     </aside>

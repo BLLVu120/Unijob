@@ -51,7 +51,7 @@ export const jobService = {
     return (res.jobs || []).sort(byNewest);
   },
 
-  // Tất cả tin (kể cả đã đóng) — dùng cho admin / moderator
+  // Tất cả tin (kể cả đã đóng) — dùng cho admin
   getAllJobs: async () => {
     const res = await apiRequest('/v1/admin/get_all_jobs');
     return (res.jobs || []).sort(byNewest);

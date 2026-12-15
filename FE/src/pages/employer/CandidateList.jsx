@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FileText, Users, MessageSquare, Search, Eye,
   User, Calendar, Phone, Mail, Home, X,
-  CheckCircle, XCircle, Clock, Download, MessageCircle, CalendarClock, Info } from 'lucide-react';
+  CheckCircle, XCircle, Clock, Download, MessageCircle, CalendarClock, Info, Filter } from 'lucide-react';
 import { flex, txt, card, field } from '../../utils/styles';
 import { COLORS, TILE_GRADIENTS, GRADIENT } from '../../constants/colors';
 import { PAGE_BTN_STYLE } from '../../constants/pageBtnStyle';
@@ -32,6 +32,16 @@ const DEFAULT_FEEDBACK = {
   approve: 'Cảm ơn bạn đã tham gia ứng tuyển. Sau khi xem xét hồ sơ, chúng tôi rất vui mừng thông báo bạn đã được lựa chọn cho vị trí này. Chúng tôi sẽ sớm liên hệ về các bước tiếp theo.',
   reject: 'Cảm ơn bạn đã tham gia ứng tuyển. Sau khi xem xét hồ sơ, chúng tôi rất tiếc thông báo rằng hồ sơ của bạn chưa phù hợp với yêu cầu tuyển dụng hiện tại.'
 };
+
+// Tiêu đề mục trong hộp thoại hồ sơ ứng viên: ô icon tím nhạt + chữ đậm (cùng kiểu trang Việc đã ứng tuyển)
+const SectionTitle = ({ icon: Icon, children, style }) => (
+  <h3 style={{ ...txt(18, 700), marginBottom: 12, ...flex('center'), gap: 10, ...style }}>
+    <span style={{ width: 34, height: 34, borderRadius: 10, background: C.blueLight, ...flex('center'), justifyContent: 'center' }}>
+      <Icon size={17} color={C.purple} />
+    </span>
+    {children}
+  </h3>
+);
 
 // Ô nhập trong mục "Lịch phỏng vấn"
 const INTERVIEW_INPUT = {
@@ -163,7 +173,7 @@ const CandidateModal = ({ open, onClose, candidate, onDecision, onScheduleInterv
                     )}
                 </div>
 
-                <button onClick={onClose} style={{
+                <button onClick={onClose} aria-label="Đóng" style={{
                   width: 36, height: 36, borderRadius: '50%',
                   background: 'rgba(255,255,255,0.2)',
                   border: 'none', cursor: 'pointer',
@@ -194,12 +204,9 @@ const CandidateModal = ({ open, onClose, candidate, onDecision, onScheduleInterv
 
           <div style={{ padding: '32px' }}>
             {/* Thông tin cá nhân: chiếm toàn chiều ngang, 2 hàng × 3 thẻ */}
-            <h3 style={{ ...txt(20, 700), marginBottom: 16, ...flex('center'), gap: 8 }}>
-              <User size={22} /> Thông tin cá nhân
-            </h3>
+            <SectionTitle icon={User}>Thông tin cá nhân</SectionTitle>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 12, marginBottom: 32 }}>
                 {[
-                  { icon: User, label: 'Họ và tên', value: info.full_name || candidate.name },
                   { icon: Users, label: 'Giới tính', value: GENDER_LABELS[info.gender] || info.gender },
                   { icon: Calendar, label: 'Ngày sinh', value: info.dob ? formatDate(info.dob, '—') : '' },
                   { icon: Phone, label: 'Số điện thoại', value: info.phone_number },
@@ -208,15 +215,39 @@ const CandidateModal = ({ open, onClose, candidate, onDecision, onScheduleInterv
                 ].map((f, i) => <InfoTile key={f.label} {...f} gradient={TILE_GRADIENTS[i]} />)}
             </div>
 
-            {/* Bên dưới: trái hồ sơ đã nộp + lịch phỏng vấn — phải ghi phản hồi */}
-            <div style={{ display: 'grid', gridTemplateColumns: '380px minmax(0, 1fr)', gap: 32, alignItems: 'start' }}>
+            {/* Bên dưới: trái ghi phản hồi — phải hồ sơ đã nộp + lịch phỏng vấn */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 380px', gap: 32, alignItems: 'start' }}>
               <div>
-              <h3 style={{ ...txt(20, 700), marginBottom: 16, ...flex('center'), gap: 8 }}>
-                <FileText size={22} /> Hồ sơ đã nộp
-              </h3>
+              <SectionTitle icon={MessageCircle}>Phản hồi</SectionTitle>
+              {/* Ghi chú bọc thẻ: nền tím nhạt + icon thông tin */}
+              <div style={{
+                ...flex('flex-start'), gap: 8, padding: '10px 12px', borderRadius: 12, marginBottom: 12,
+                background: C.blueLight, border: `1px solid ${C.blueBorder}`
+              }}>
+                <Info size={16} color={C.purple} style={{ flexShrink: 0, marginTop: 1 }} />
+                <p style={{ ...txt(13, 400, C.darkGray), lineHeight: 1.5 }}>
+                  Nội dung sẽ được gửi qua tin nhắn cho ứng viên khi bạn duyệt hoặc từ chối. Để trống để dùng nội dung mặc định.
+                </p>
+              </div>
+              <textarea
+                value={feedback}
+                onChange={e => setFeedback(e.target.value)}
+                placeholder="Nhập nội dung phản hồi"
+                style={{
+                  width: '100%', minHeight: 220, padding: '12px',
+                  borderRadius: 12, border: `1px solid ${C.border}`,
+                  fontSize: 14, fontFamily: 'inherit',
+                  resize: 'vertical', outline: 'none',
+                  background: C.white, boxSizing: 'border-box'
+                }}
+              />
+              </div>
+
+              <div>
+              <SectionTitle icon={FileText}>Hồ sơ đã nộp</SectionTitle>
               <div style={{
                 background: COLORS.redBg, borderRadius: 12,
-                padding: '16px', border: `1px solid #fecaca`, marginBottom: 12
+                padding: '16px', border: `1px solid ${COLORS.redBorder}`, marginBottom: 12
               }}>
                 <div style={{ ...flex('center'), gap: 12 }}>
                   <div style={{
@@ -244,25 +275,11 @@ const CandidateModal = ({ open, onClose, candidate, onDecision, onScheduleInterv
                 <Download size={16} /> Tải xuống
               </button>
 
-              <h3 style={{ ...txt(20, 700), marginTop: 32, marginBottom: 16, ...flex('center'), gap: 8 }}>
-                <CalendarClock size={22} /> Lịch phỏng vấn
-              </h3>
+              <SectionTitle icon={CalendarClock} style={{ marginTop: 32 }}>Lịch phỏng vấn</SectionTitle>
               <div style={{
                 background: C.white, border: `1px solid ${C.border}`, borderRadius: 14, padding: 16,
                 boxShadow: '0 1px 3px rgba(15, 23, 42, 0.05)'
               }}>
-                {existing && (
-                  <div style={{
-                    ...flex('center'), gap: 10, padding: '10px 12px', borderRadius: 12, marginBottom: canSchedule ? 12 : 0,
-                    background: C.blueLight, border: `1px solid ${C.blueBorder}`
-                  }}>
-                    <Calendar size={16} color={C.purple} style={{ flexShrink: 0 }} />
-                    <span style={{ ...txt(13, 500, C.darkGray) }}>
-                      Đã hẹn: <b style={{ color: C.purple }}>{formatDateTime(existing.time)}</b>
-                      {existing.duration ? ` · ${existing.duration} phút` : ''}
-                    </span>
-                  </div>
-                )}
                 {canSchedule ? (
                   <>
                     {/* Mỗi hàng: nhãn bên trái — ô chọn bên phải */}
@@ -297,40 +314,12 @@ const CandidateModal = ({ open, onClose, candidate, onDecision, onScheduleInterv
                       <CalendarClock size={16} /> {existing ? 'Cập nhật lịch phỏng vấn' : 'Hẹn phỏng vấn'}
                     </button>
                   </>
-                ) : !existing && (
+                ) : (
                   <p style={{ ...txt(13, 400, C.gray) }}>
                     Chỉ có thể hẹn phỏng vấn khi hồ sơ đang chờ xử lý.
                   </p>
                 )}
               </div>
-              </div>
-
-              <div>
-              <h3 style={{ ...txt(20, 700), marginBottom: 16, ...flex('center'), gap: 8 }}>
-                <MessageCircle size={22} /> Phản hồi
-              </h3>
-              {/* Ghi chú bọc thẻ: nền tím nhạt + icon thông tin */}
-              <div style={{
-                ...flex('flex-start'), gap: 8, padding: '10px 12px', borderRadius: 12, marginBottom: 12,
-                background: C.blueLight, border: `1px solid ${C.blueBorder}`
-              }}>
-                <Info size={16} color={C.purple} style={{ flexShrink: 0, marginTop: 1 }} />
-                <p style={{ ...txt(13, 400, C.darkGray), lineHeight: 1.5 }}>
-                  Nội dung sẽ được gửi qua tin nhắn cho ứng viên khi bạn duyệt hoặc từ chối. Để trống để dùng nội dung mặc định.
-                </p>
-              </div>
-              <textarea
-                value={feedback}
-                onChange={e => setFeedback(e.target.value)}
-                placeholder="Nhập nội dung phản hồi"
-                style={{
-                  width: '100%', minHeight: 220, padding: '12px',
-                  borderRadius: 12, border: `1px solid ${C.border}`,
-                  fontSize: 14, fontFamily: 'inherit',
-                  resize: 'vertical', outline: 'none',
-                  background: C.white, boxSizing: 'border-box'
-                }}
-              />
               </div>
             </div>
           </div>
@@ -453,7 +442,7 @@ export default function CandidateList() {
 
   const countGroup = (g) => candidates.filter(c => c.group === g).length;
   const stats = [
-    { icon: Users, label: 'Tổng ứng viên', value: candidates.length, bgColor: C.grayBg, iconColor: C.navy },
+    { icon: Users, label: 'Ứng viên', value: candidates.length, bgColor: C.grayBg, iconColor: C.navy },
     { icon: Clock, label: 'Chờ duyệt', value: countGroup('pending'), bgColor: C.yellowBg, iconColor: C.amber },
     { icon: CheckCircle, label: 'Đã duyệt', value: countGroup('approved'), bgColor: C.greenBg, iconColor: C.green },
     { icon: XCircle, label: 'Từ chối', value: countGroup('rejected'), bgColor: C.grayBg, iconColor: C.navy }
@@ -597,7 +586,7 @@ export default function CandidateList() {
 
         {/* Thẻ lọc trạng thái: bấm chip là lọc ngay */}
         <div style={{ ...card(), padding: '12px 16px', marginBottom: 24, ...flex('center'), gap: 10, flexWrap: 'wrap' }}>
-          <span style={{ ...txt(14, 600, C.gray), marginRight: 4 }}>Lọc:</span>
+          <span style={{ ...txt(14, 600, C.gray), ...flex('center'), gap: 6, marginRight: 4 }}><Filter size={15} /> Lọc:</span>
           {STATUS_TABS.map(tab => {
             const active = filters.status === tab.id;
             const n = tab.id ? countGroup(tab.id) : candidates.length;
@@ -640,10 +629,6 @@ export default function CandidateList() {
           }}>
             {currentCandidates.length > 0 ? (
               <>
-                <div style={{ padding: '20px 24px', borderBottom: `1px solid ${C.border}` }}>
-                  <h2 style={{ ...txt(18, 700) }}>Danh sách ứng viên ({displayCandidates.length})</h2>
-                </div>
-
                 <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                   <thead>
                     <tr style={{ background: C.grayBg }}>

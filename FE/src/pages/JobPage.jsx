@@ -9,6 +9,7 @@ import {
 import JobCard from '../components/JobCard';
 import { formatNumber } from '../utils/textUtils';
 import Select from '../components/Select';
+import FilterGroup from '../components/FilterGroup';
 
 const C = COLORS;
 const PAGE_SIZE = 12;
@@ -29,33 +30,6 @@ const POSTED = [
   { value: '7', label: '7 ngày qua' },
   { value: '30', label: '30 ngày qua' }
 ];
-
-// Một nhóm điều kiện lọc dạng nút chọn
-const FilterGroup = ({ icon: Icon, title, options, value, onChange, last }) => (
-  <div style={{ marginBottom: last ? 0 : 16 }}>
-    <p style={{ fontSize: 13, fontWeight: 700, color: C.darkGray, marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
-      <Icon size={15} color={C.purple} /> {title}
-    </p>
-    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-      {options.map(opt => {
-        const active = value === opt.value;
-        return (
-          <button
-            key={opt.value || 'all'}
-            onClick={() => onChange(opt.value)}
-            style={{
-              padding: '7px 14px', borderRadius: 999, fontSize: 13, fontWeight: 600, cursor: 'pointer',
-              border: `1px solid ${active ? C.purple : C.border}`,
-              background: active ? C.purple : C.white, color: active ? C.white : C.darkGray
-            }}
-          >
-            {opt.label}
-          </button>
-        );
-      })}
-    </div>
-  </div>
-);
 
 const SORTS = {
   // Khóa trùng với sort_by của BE (GET /v1/job/search)
@@ -314,7 +288,7 @@ export default function JobPage() {
 
         {totalPages > 1 && (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 36 }}>
-            <button
+            <button aria-label="Trang trước"
               onClick={() => setPage(p => Math.max(1, p - 1))}
               disabled={page <= 1}
               style={{ width: 40, height: 40, borderRadius: 12, border: `1px solid ${C.border}`, background: C.white, cursor: 'pointer', opacity: page <= 1 ? 0.45 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
@@ -334,7 +308,7 @@ export default function JobPage() {
                 {p}
               </button>
             ))}
-            <button
+            <button aria-label="Trang sau"
               onClick={() => setPage(p => Math.min(totalPages, p + 1))}
               disabled={page >= totalPages}
               style={{ width: 40, height: 40, borderRadius: 12, border: `1px solid ${C.border}`, background: C.white, cursor: 'pointer', opacity: page >= totalPages ? 0.45 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}

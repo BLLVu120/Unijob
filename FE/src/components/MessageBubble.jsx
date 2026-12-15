@@ -33,8 +33,8 @@ export default function MessageBubble({ message, isOwn }) {
   return (
     <div style={{ display: 'flex', justifyContent: isOwn ? 'flex-end' : 'flex-start', marginBottom: 12, padding: '0 8px' }}>
       <div style={{
-        // Không vượt quá nửa chiều rộng khung chat
-        position: 'relative', maxWidth: '50%', padding: '10px 14px 8px',
+        // Tối đa 75% chiều rộng khung chat
+        position: 'relative', maxWidth: '75%', padding: '10px 14px 8px',
         borderRadius: RADIUS,
         // Góc nối với đuôi để vuông cho liền mạch
         [isOwn ? 'borderBottomRightRadius' : 'borderBottomLeftRadius']: 0,

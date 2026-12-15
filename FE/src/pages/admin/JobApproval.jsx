@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import {
-  Eye, CheckSquare, XCircle, MapPin, Briefcase, Building2, X, CheckCircle, AlertTriangle, Search, CreditCard, FileText, ListChecks, Clock, Gift, Info, BadgeCheck, Users, Calendar, GraduationCap
-} from 'lucide-react';
+  Eye, CheckSquare, XCircle, MapPin, Briefcase, Building2, X, CheckCircle, AlertTriangle, Search, CreditCard, FileText, ListChecks, Clock, Gift, Info, BadgeCheck, Users, Calendar, GraduationCap, Filter } from 'lucide-react';
 import { COLORS, TILE_GRADIENTS, GRADIENT } from '../../constants/colors';
 import { flex, txt, card, field } from '../../utils/styles';
 import { PAGE_BTN_STYLE } from '../../constants/pageBtnStyle';
@@ -194,7 +193,7 @@ const JobDetailModal = ({ open, onClose, job, onApprove, onReject }) => {
             <div style={{ marginBottom: 20 }}>
               <SectionHead icon={AlertTriangle}>Lí do bị từ chối</SectionHead>
               <div style={{
-                background: C.redBg, borderRadius: 12, padding: '12px 14px', border: '1px solid #fbcaca'
+                background: C.redBg, borderRadius: 12, padding: '12px 14px', border: `1px solid ${COLORS.redBorderSoft}`
               }}>
                 <p style={{ ...txt(13, 400, C.red) }}>{job.rejectionReason}</p>
               </div>
@@ -423,7 +422,7 @@ export default function JobApproval() {
 
         {/* Thẻ lọc trạng thái: bấm chip là lọc ngay */}
         <div style={{ ...card(), padding: '12px 16px', marginBottom: 24, ...flex('center'), gap: 10, flexWrap: 'wrap' }}>
-          <span style={{ ...txt(14, 600, C.gray), marginRight: 4 }}>Lọc:</span>
+          <span style={{ ...txt(14, 600, C.gray), ...flex('center'), gap: 6, marginRight: 4 }}><Filter size={15} /> Lọc:</span>
           {tabs.map(tab => {
             const active = activeTab === tab.id;
             return (
@@ -459,19 +458,10 @@ export default function JobApproval() {
         }}>
           {currentJobs.length > 0 ? (
             <>
-              <div style={{
-                padding: '20px 24px',
-                borderBottom: `1px solid ${C.border}`
-              }}>
-                <h2 style={{ ...txt(18, 700) }}>
-                  Danh sách tin ({displayJobs.length})
-                </h2>
-              </div>
-
               <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr style={{ background: C.grayBg }}>
-                    {['TIN TUYỂN DỤNG', 'CÔNG TY', 'THỜI GIAN ĐĂNG', 'TRẠNG THÁI', 'THAO TÁC'].map(h => (
+                    {['TIN TUYỂN DỤNG', 'THỜI GIAN ĐĂNG', 'TRẠNG THÁI', 'HẠN NỘP HỒ SƠ', 'THAO TÁC'].map(h => (
                       <th key={h} style={{
                         ...txt(12, 700, C.gray),
                         textAlign: 'left',
@@ -487,10 +477,8 @@ export default function JobApproval() {
                   {currentJobs.map(job => (
                     <tr key={job.id} style={{ borderTop: `1px solid ${C.border}` }}>
                       <td style={{ padding: '16px 20px' }}>
-                        <span style={{ ...txt(14, 600) }}>{job.title}</span>
-                      </td>
-                      <td style={{ padding: '16px 20px' }}>
-                        <span style={{ ...txt(14, 400) }}>{job.company}</span>
+                        <p style={{ ...txt(14, 600) }}>{job.title}</p>
+                        <p style={{ ...txt(13, 400, C.gray), marginTop: 2 }}>{job.company}</p>
                       </td>
                       <td style={{ padding: '16px 20px' }}>
                         <span style={{ ...txt(14, 400) }}>{job.postedTime}</span>
@@ -508,11 +496,17 @@ export default function JobApproval() {
                         </span>
                       </td>
                       <td style={{ padding: '16px 20px' }}>
+                        <span style={{ ...txt(14, 700) }}>
+                          {job.raw.expiry_date ? formatDate(job.raw.expiry_date) : 'Không thời hạn'}
+                        </span>
+                      </td>
+                      <td style={{ padding: '16px 20px' }}>
                         <button
                           onClick={() => {
                             setSelectedJob(job);
                             setViewModalOpen(true);
                           }}
+                          title="Xem chi tiết"
                           style={{
                             width: 36,
                             height: 36,

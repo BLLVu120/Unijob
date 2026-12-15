@@ -2,6 +2,5 @@
 export const ROLE_HOME = {
   candidate: '/candidate/profile',
   employer: '/employer/company-profile',
-  admin: '/internal/admin/users',
-  moderator: '/internal/moderator/job-approval'
+  admin: '/internal/admin/users'
 };

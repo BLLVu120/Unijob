@@ -21,10 +21,10 @@ const GLASS_TILE = {
 };
 
 const PLAN_BANNER = {
-  basic: 'linear-gradient(135deg, #164e63 0%, #0e7490 50%, #0891b2 100%)',
-  professional: 'linear-gradient(135deg, #2e1f8f 0%, #4334c9 50%, #6d5dfc 100%)',
-  enterprise: 'linear-gradient(135deg, #7c2d12 0%, #c2410c 50%, #ea580c 100%)',
-  none: 'linear-gradient(135deg, #1e293b 0%, #334155 100%)'
+  basic: GRADIENT.planBasic,
+  professional: GRADIENT.planProfessional,
+  enterprise: GRADIENT.planEnterprise,
+  none: GRADIENT.planNone
 };
 
 const PACKAGE_ICONS = { basic: Briefcase, professional: CheckCircle, enterprise: Award };
@@ -107,7 +107,7 @@ const PaymentModal = ({ open, onClose, type, packageData }) => {
               <h3 style={{ ...txt(20, 700), marginBottom: 4 }}>{title}</h3>
               <p style={{ ...txt(13, 400, C.gray) }}>Xác nhận thông tin thanh toán</p>
             </div>
-            <button onClick={onClose} style={{
+            <button onClick={onClose} aria-label="Đóng" style={{
               background: 'none', border: 'none', cursor: 'pointer', padding: 4
             }}>
               <X size={22} color={C.gray} />
@@ -169,7 +169,7 @@ const PaymentModal = ({ open, onClose, type, packageData }) => {
                 {/* Đã chọn: hình tròn xanh dương + dấu check trắng */}
                 <span style={{
                   width: 20, height: 20, borderRadius: '50%', background: C.info, flexShrink: 0,
-                  ...flex('center'), justifyContent: 'center', boxShadow: '0 0 0 3px #dbeafe'
+                  ...flex('center'), justifyContent: 'center', boxShadow: `0 0 0 3px ${COLORS.infoLight}`
                 }}>
                   <Check size={12} color={C.white} strokeWidth={3} />
                 </span>
@@ -178,7 +178,7 @@ const PaymentModal = ({ open, onClose, type, packageData }) => {
             {error && (
               <div role="alert" style={{
                 ...flex('flex-start'), gap: 10, padding: '12px 14px', borderRadius: 12, marginBottom: 24,
-                background: C.redBg, border: '1px solid #fbcaca', animation: 'slideDown .2s ease'
+                background: C.redBg, border: `1px solid ${COLORS.redBorderSoft}`, animation: 'slideDown .2s ease'
               }}>
                 <AlertCircle size={18} color={C.red} style={{ flexShrink: 0, marginTop: 1 }} />
                 <span style={{ ...txt(14, 500, C.red), lineHeight: 1.5 }}>{error}</span>
@@ -220,17 +220,11 @@ const PaymentModal = ({ open, onClose, type, packageData }) => {
 const PackageCard = ({ pkg, isCurrent, onSelect }) => {
   const baseName = pkg.name.replace('Gói ', '');
 
-  const iconColors = {
-    'Basic': C.cyan,
-    'Professional': C.blue,
-    'Enterprise': C.orange
-  };
-
-  // Mỗi gói một tông màu: nền thẻ, viền và nút theo màu gói
+  // Mỗi gói một gradient đậm làm nền thẻ (chữ trắng); accent = màu đậm nhất, dùng cho chữ trên nút trắng
   const THEMES = {
-    'Basic': { tint: 'linear-gradient(165deg, #e0f7fd 0%, #ffffff 60%)', border: COLORS.cyanBorder, btn: GRADIENT.cyan },
-    'Professional': { tint: 'linear-gradient(165deg, #ebe7ff 0%, #ffffff 60%)', border: COLORS.violetBorder, btn: GRADIENT.purple },
-    'Enterprise': { tint: 'linear-gradient(165deg, #ffedd5 0%, #ffffff 60%)', border: COLORS.orangeBorder, btn: GRADIENT.warning }
+    'Basic': { bg: GRADIENT.planCardBasic, accent: COLORS.cyanDark },
+    'Professional': { bg: GRADIENT.planCardProfessional, accent: COLORS.purpleDeep },
+    'Enterprise': { bg: GRADIENT.planCardEnterprise, accent: COLORS.orangeDeep }
   };
 
   const IconComp = pkg.icon;
@@ -238,37 +232,55 @@ const PackageCard = ({ pkg, isCurrent, onSelect }) => {
 
   return (
     <div style={{
-      background: theme.tint, borderRadius: 16, padding: 28,
-      boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
-      border: isCurrent ? `2px solid ${iconColors[baseName]}` : `1px solid ${theme.border}`,
-      position: 'relative'
+      background: theme.bg, borderRadius: 20, padding: 28, position: 'relative', overflow: 'hidden',
+      display: 'flex', flexDirection: 'column', height: '100%',
+      // Gói đang dùng: thêm vòng viền trắng + viền màu gói bên ngoài
+      boxShadow: isCurrent
+        ? `0 0 0 3px ${C.white}, 0 0 0 5px ${theme.accent}, 0 10px 24px rgba(15, 23, 42, 0.18)`
+        : '0 10px 24px rgba(15, 23, 42, 0.15)'
     }}>
-      {/* Icon bên trái, tên gói + giá xếp 2 hàng bên phải */}
-      <div style={{ ...flex('center'), gap: 16, marginBottom: 20 }}>
+      {/* Vòng tròn trang trí góc phải */}
+      <span aria-hidden="true" style={{
+        position: 'absolute', top: -60, right: -60, width: 180, height: 180, borderRadius: '50%',
+        background: 'rgba(255,255,255,0.1)', pointerEvents: 'none'
+      }} />
+
+      {/* Icon + tên gói */}
+      <div style={{ ...flex('center'), gap: 14, position: 'relative' }}>
         <div style={{
-          width: 64, height: 64, borderRadius: 16, flexShrink: 0,
-          background: theme.btn, boxShadow: '0 6px 16px rgba(15, 23, 42, 0.12)',
+          width: 52, height: 52, borderRadius: 14, flexShrink: 0,
+          background: 'rgba(255,255,255,0.18)', border: '1px solid rgba(255,255,255,0.35)',
           ...flex('center'), justifyContent: 'center'
         }}>
-          <IconComp size={30} color={C.white} />
+          <IconComp size={26} color={C.white} />
         </div>
-
         <div style={{ minWidth: 0 }}>
-          <h3 style={{ ...txt(22, 700), lineHeight: 1.25, marginBottom: 2 }}>{pkg.name}</h3>
-          <div style={{ ...flex('baseline'), flexWrap: 'wrap', columnGap: 6 }}>
-            <span style={{ ...txt(28, 800, iconColors[baseName]), lineHeight: 1.2 }}>
-              {pkg.price.split('/')[0]}
-            </span>
-            <span style={{ ...txt(15, 400, C.gray) }}>/ {pkg.duration}</span>
-          </div>
+          <h3 style={{ ...txt(20, 700, C.white), lineHeight: 1.25 }}>{pkg.name}</h3>
+          <p style={{ ...txt(13, 500, 'rgba(255,255,255,0.8)'), marginTop: 2 }}>Thời hạn {pkg.duration}</p>
         </div>
       </div>
 
-      <div style={{ marginBottom: 20 }}>
+      {/* Giá */}
+      <div style={{ ...flex('baseline'), flexWrap: 'wrap', columnGap: 6, marginTop: 24, position: 'relative' }}>
+        <span style={{ ...txt(34, 800, C.white), lineHeight: 1.1, letterSpacing: '-0.02em' }}>
+          {pkg.price.split('/')[0]}
+        </span>
+        <span style={{ ...txt(15, 400, 'rgba(255,255,255,0.85)') }}>/ {pkg.duration}</span>
+      </div>
+
+      <div style={{ height: 1, background: 'rgba(255,255,255,0.25)', margin: '22px 0' }} />
+
+      {/* Quyền lợi: mỗi dòng một dấu tích trong ô tròn trong suốt */}
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 24 }}>
         {pkg.features.map((feature, i) => (
-          <div key={i} style={{ ...flex('center'), gap: 10, marginBottom: 6 }}>
-            <CheckCircle size={18} color={C.green} />
-            <span style={{ ...txt(14, 400, C.gray) }}>{feature}</span>
+          <div key={i} style={{ ...flex('center'), gap: 10 }}>
+            <span style={{
+              width: 22, height: 22, borderRadius: '50%', flexShrink: 0,
+              background: 'rgba(255,255,255,0.2)', ...flex('center'), justifyContent: 'center'
+            }}>
+              <Check size={13} color={C.white} strokeWidth={3} />
+            </span>
+            <span style={{ ...txt(14, 500, C.white) }}>{feature}</span>
           </div>
         ))}
       </div>
@@ -278,9 +290,8 @@ const PackageCard = ({ pkg, isCurrent, onSelect }) => {
           disabled
           style={{
             width: '100%', padding: '12px', borderRadius: 10,
-            border: `1px solid ${theme.border}`, background: C.white,
-            color: iconColors[baseName], fontSize: 15, fontWeight: 600,
-            cursor: 'not-allowed'
+            border: '1px solid rgba(255,255,255,0.5)', background: 'rgba(255,255,255,0.15)',
+            color: C.white, fontSize: 15, fontWeight: 600, cursor: 'not-allowed'
           }}
         >
           Gói hiện tại
@@ -290,8 +301,8 @@ const PackageCard = ({ pkg, isCurrent, onSelect }) => {
           onClick={onSelect}
           style={{
             width: '100%', padding: '12px', borderRadius: 10, border: 'none',
-            background: theme.btn, color: C.white, fontSize: 15, fontWeight: 600,
-            cursor: 'pointer', transition: 'all 0.2s', boxShadow: '0 6px 16px rgba(15, 23, 42, 0.12)'
+            background: C.white, color: theme.accent, fontSize: 15, fontWeight: 700,
+            cursor: 'pointer', transition: 'all 0.2s', boxShadow: '0 6px 16px rgba(15, 23, 42, 0.18)'
           }}
         >
           Chọn gói này
@@ -377,7 +388,7 @@ export default function Subscription() {
             <div>
               {/* Tên gói + nhãn mô tả ngay bên cạnh */}
               <div style={{ ...flex('center'), gap: 12, flexWrap: 'wrap' }}>
-                <h2 style={{ ...txt(28, 700, C.white) }}>{currentPlan.name}</h2>
+                <h2 style={{ ...txt(28, 700, C.white), fontStyle: activePlan ? 'normal' : 'italic' }}>{currentPlan.name}</h2>
                 <span style={{
                   padding: '5px 12px', borderRadius: 999, fontSize: 13, fontWeight: 600, color: C.white,
                   background: 'rgba(255,255,255,0.18)', border: '1px solid rgba(255,255,255,0.3)'

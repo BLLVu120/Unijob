@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { flex, txt, card } from './styles';
+import { flex, txt, card, field } from './styles';
 import { COLORS } from '../constants/colors';
 
 describe('flex', () => {
@@ -30,5 +30,14 @@ describe('card', () => {
   it('nền trắng, có viền, cho phép ghi đè', () => {
     expect(card()).toMatchObject({ background: COLORS.white, border: `1px solid ${COLORS.border}` });
     expect(card({ padding: 20 }).padding).toBe(20);
+  });
+});
+
+describe('field', () => {
+  it('ô nhập cao 44px, nền trắng, viền fieldBorder', () => {
+    expect(field()).toMatchObject({ height: 44, background: COLORS.white, border: `1px solid ${COLORS.fieldBorder}` });
+  });
+  it('ghi đè thuộc tính', () => {
+    expect(field({ height: 40 }).height).toBe(40);
   });
 });

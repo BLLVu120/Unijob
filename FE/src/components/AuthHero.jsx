@@ -1,5 +1,5 @@
 import {
-  CheckCircle, Shield, Zap, CreditCard, User, Users, FileCheck, BadgeCheck, BarChart3, Sparkles, ChevronRight
+  CheckCircle, Shield, Zap, CreditCard, User, Users, FileCheck, BadgeCheck, BarChart3, Sparkles
 } from 'lucide-react';
 import { COLORS, GRADIENT, TILE_GRADIENTS } from '../constants/colors';
 
@@ -14,11 +14,10 @@ const CONTENT = {
     gradient: GRADIENT.heroTall,
     features: [
       { icon: CheckCircle, text: '10.000+ việc làm part-time được xác thực', desc: 'Mọi tin tuyển dụng đều được kiểm duyệt trước khi hiển thị' },
-      { icon: Shield, text: 'An toàn với hệ thống xác thực doanh nghiệp', desc: 'Nhà tuyển dụng được xác minh mã số thuế và thông tin pháp lý' },
+      { icon: Shield, text: 'An toàn với hệ thống xác thực doanh nghiệp', desc: 'Nhà tuyển dụng được xác minh thông tin trước khi đăng tin' },
       { icon: Zap, text: 'Ứng tuyển nhanh chỉ trong 30 giây', desc: 'Dùng hồ sơ có sẵn, gửi CV chỉ với một lần bấm' },
       { icon: CreditCard, text: 'Miễn phí hoàn toàn cho ứng viên', desc: 'Không phí đăng ký, không phí ứng tuyển' }
     ],
-    steps: ['Tạo hồ sơ', 'Ứng tuyển', 'Nhận việc']
   },
   employer: {
     badge: 'Dành cho nhà tuyển dụng',
@@ -31,20 +30,18 @@ const CONTENT = {
       { icon: Zap, text: 'Đăng tin tuyển dụng chỉ trong 5 phút', desc: 'Biểu mẫu gọn gàng, tin được duyệt nhanh chóng' },
       { icon: CreditCard, text: 'Nhiều gói dịch vụ linh hoạt', desc: 'Chọn gói phù hợp nhu cầu, thanh toán qua VNPay' }
     ],
-    steps: ['Đăng tin', 'Duyệt hồ sơ', 'Phỏng vấn']
   },
   internal: {
     badge: 'Khu vực nội bộ',
     title: ['Khu vực ', 'quản trị', ' Unijob'],
-    subtitle: 'Dành cho quản trị viên và kiểm duyệt viên. Vui lòng đăng nhập bằng tài khoản nội bộ.',
-    gradient: `linear-gradient(150deg, #0b0e1c 0%, #1e1b4b 55%, ${C.purpleDark} 100%)`,
+    subtitle: 'Dành cho quản trị viên. Vui lòng đăng nhập bằng tài khoản nội bộ.',
+    gradient: GRADIENT.authHero,
     features: [
       { icon: Users, text: 'Quản lý tài khoản ứng viên', desc: 'Tra cứu, xem chi tiết và xử lý tài khoản vi phạm' },
       { icon: BadgeCheck, text: 'Xác thực thông tin doanh nghiệp', desc: 'Duyệt hoặc hủy xác thực hồ sơ nhà tuyển dụng' },
       { icon: FileCheck, text: 'Kiểm duyệt tin trước khi hiển thị', desc: 'Đảm bảo tin tuyển dụng đúng quy định' },
       { icon: BarChart3, text: 'Theo dõi hoạt động hệ thống', desc: 'Nắm bắt số liệu người dùng và tin tuyển dụng' }
     ],
-    steps: ['Đăng nhập', 'Kiểm duyệt', 'Theo dõi']
   }
 };
 
@@ -94,7 +91,7 @@ export default function AuthHero({ role }) {
         </p>
 
         {/* Tính năng: mỗi thẻ một hàng, chiếm hết chiều ngang; mỗi thẻ một màu icon */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12, marginBottom: 28 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12 }}>
           {content.features.map((f, i) => {
             const Icon = f.icon;
             return (
@@ -114,24 +111,6 @@ export default function AuthHero({ role }) {
               </div>
             );
           })}
-        </div>
-
-        {/* Các bước sử dụng */}
-        <div style={{ ...GLASS, borderRadius: 16, padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          {content.steps.map((step, i) => (
-            <span key={step} style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 600 }}>
-                <span style={{
-                  width: 26, height: 26, borderRadius: '50%', background: C.white, color: C.purpleDark,
-                  display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 800
-                }}>
-                  {i + 1}
-                </span>
-                {step}
-              </span>
-              {i < content.steps.length - 1 && <ChevronRight size={16} color="rgba(255,255,255,0.6)" />}
-            </span>
-          ))}
         </div>
       </div>
     </div>

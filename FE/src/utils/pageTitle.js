@@ -17,7 +17,7 @@ const PAGE_TITLES = {
   '/403': 'Không có quyền truy cập',
   '/internal/admin/users': 'Người dùng',
   '/internal/admin/companies': 'Doanh nghiệp',
-  '/internal/moderator/job-approval': 'Duyệt tin tuyển dụng',
+  '/internal/admin/job-approval': 'Duyệt tin tuyển dụng',
   ...Object.fromEntries([...EMPLOYER_MENU, ...CANDIDATE_MENU].map(item => [item.path, item.label]))
 };
 

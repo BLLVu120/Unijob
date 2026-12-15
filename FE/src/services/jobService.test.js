@@ -50,3 +50,24 @@ describe('jobService.searchJobs', () => {
     expect(Object.fromEntries(url.searchParams)).toEqual({ sort_by: 'newest', limit: '500' });
   });
 });
+
+describe('jobService — danh sách theo NTD / admin', () => {
+  it('getJobsByEmployer / getAllJobs sắp xếp mới nhất trước', async () => {
+    const { mockApi } = await import('../test/mockApi');
+    const jobs = [
+      { job_id: 1, created_at: '2026-01-01T00:00:00Z' },
+      { job_id: 2, created_at: '2026-03-01T00:00:00Z' }
+    ];
+    const f = mockApi({ get_by_emp_id: { status: true, jobs: [...jobs] }, get_all_jobs: { status: true, jobs: [...jobs] } });
+    expect((await jobService.getJobsByEmployer('e 1')).map(j => j.job_id)).toEqual([2, 1]);
+    expect((await jobService.getAllJobs()).map(j => j.job_id)).toEqual([2, 1]);
+    expect(String(f.mock.calls[0][0])).toContain('emp_id=e%201');
+  });
+
+  it('không có dữ liệu → mảng rỗng', async () => {
+    const { mockApi } = await import('../test/mockApi');
+    mockApi({});
+    expect(await jobService.getJobsByEmployer('e1')).toEqual([]);
+    expect(await jobService.getAllJobs()).toEqual([]);
+  });
+});

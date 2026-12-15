@@ -24,8 +24,8 @@ const useAutoScroll = (dep) => {
 };
 
 // Khoảng cách và chiều cao dòng thống nhất trong thẻ cuộc trò chuyện
-const LINE_GAP = 6;
-const LINE_HEIGHT = 1.4;
+const LINE_GAP = 5;
+const LINE_HEIGHT = 1.35;
 
 const ConversationItem = ({ conversation, active, onClick }) => {
   const avatarColors = {
@@ -82,7 +82,10 @@ const ConversationItem = ({ conversation, active, onClick }) => {
           }}>
             {conversation.lastMessage}
           </p>
-          <p style={{ ...txt(12, 500, C.grayLight), lineHeight: LINE_HEIGHT }}>
+          <p style={{
+            ...txt(12, 500, C.grayLight), lineHeight: LINE_HEIGHT,
+            overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'
+          }}>
             Việc ứng tuyển: <span style={{ color: C.navy }}>{conversation.position}</span>
           </p>
         </div>
@@ -259,7 +262,7 @@ export default function CandidateChat() {
             <div>
               <h3 style={{ ...txt(17, 600) }}>{activePeer?.name || (chat.activePeerId ? '...' : 'Chọn một cuộc trò chuyện')}</h3>
               {activePeer?.position && (
-                <p style={{ ...txt(13, 400, C.gray) }}>Việc ứng tuyển: {activePeer.position}</p>
+                <p style={{ ...txt(13, 400, C.gray) }}>Việc ứng tuyển: <span style={{ fontWeight: 600, color: C.navy }}>{activePeer.position}</span></p>
               )}
             </div>
           </div>
@@ -288,6 +291,7 @@ export default function CandidateChat() {
               <div style={{ height: '100%', ...flex('center'), justifyContent: 'center' }}>
                 <StateBox
                   compact
+                  framed
                   icon={Hand}
                   title="Chưa có tin nhắn"
                   message="Hãy gửi lời chào để bắt đầu cuộc trò chuyện!"
@@ -302,7 +306,7 @@ export default function CandidateChat() {
             <div role="alert" style={{
               position: 'absolute', top: 16, left: '50%', transform: 'translateX(-50%)', zIndex: 2,
               maxWidth: 'calc(100% - 48px)', ...flex('center'), gap: 10, padding: '10px 16px', borderRadius: 12,
-              background: C.redBg, border: '1px solid #fbcaca', boxShadow: '0 6px 18px rgba(229, 72, 77, 0.15)',
+              background: C.redBg, border: `1px solid ${COLORS.redBorderSoft}`, boxShadow: '0 6px 18px rgba(229, 72, 77, 0.15)',
               animation: 'slideDown .2s ease'
             }}>
               <AlertCircle size={18} color={C.red} style={{ flexShrink: 0 }} />
@@ -334,6 +338,7 @@ export default function CandidateChat() {
 
               <button
                 onClick={handleSend}
+                aria-label="Gửi tin nhắn"
                 style={{
                   width: 44, height: 44, borderRadius: '50%',
                   background: C.blue, border: 'none',

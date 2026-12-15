@@ -1,5 +1,4 @@
 import { apiRequest } from '../api/api';
-import { verifyTaxCode } from './verificationService';
 
 /*
  * Phiên đăng nhập lưu trong localStorage["user"] (ghi nhớ) hoặc sessionStorage["user"]:
@@ -14,7 +13,8 @@ const PENDING_KEY = 'pendingUser';
 
 const ROLE_NAMES = {
   candidate: 'Ứng viên',
-  employer: 'Nhà tuyển dụng'
+  employer: 'Nhà tuyển dụng',
+  admin: 'Quản trị viên'
 };
 
 const enc = encodeURIComponent;
@@ -77,7 +77,7 @@ const fetchEmployerByEmail = async (email) => {
     const res = await apiRequest(`/v1/employer/get_by_email?email=${enc(email)}`);
     return isFound(res.employer) ? res.employer : null;
   } catch (err) {
-    // BE trả lỗi 500 khi không tìm thấy employer
+    // BE trả status false ("Employer not found") khi không có tài khoản
     if (err.message.startsWith('Không kết nối')) throw err;
     return null;
   }
@@ -116,6 +116,13 @@ export const setEmployerVerified = (email, verified) =>
 export const deleteCandidate = (email) =>
   apiRequest(`/v1/candidate/delete?email=${enc(email)}`, { method: 'DELETE' });
 
+// Admin khóa / mở khóa tài khoản ứng viên
+export const setCandidateLocked = (candidateId, locked) =>
+  apiRequest('/v1/admin/lock_candidate', {
+    method: 'POST',
+    body: JSON.stringify({ candidate_id: candidateId, locked })
+  });
+
 export const getAllCandidates = async () => {
   const res = await apiRequest('/v1/admin/get_all_candidates');
   return (res.candidates || []).map(stripPassword);
@@ -144,8 +151,7 @@ export const registerCandidate = async (form) => {
         email: form.email.trim(),
         password: form.password,
         phone_number: form.phone.trim(),
-        address: form.address.trim(),
-        cid: form.IdCard.trim()
+        address: form.address.trim()
       })
     });
   } catch (err) {
@@ -155,13 +161,6 @@ export const registerCandidate = async (form) => {
 };
 
 export const registerEmployer = async (form) => {
-  // Kiểm tra mã số thuế trước khi tạo tài khoản
-  const taxCode = form.taxRegistrationNumber.trim();
-  const tax = await verifyTaxCode(taxCode);
-  if (!tax?.is_valid) {
-    throw new Error(tax?.error || 'Mã số thuế không hợp lệ');
-  }
-
   try {
     await apiRequest('/v1/employer/add', {
       method: 'POST',
@@ -172,8 +171,6 @@ export const registerEmployer = async (form) => {
         password: form.password,
         phone_number: form.phone.trim(),
         address: form.address.trim(),
-        tax_code: form.taxRegistrationNumber.trim(),
-        cid: form.IdCard.trim(),
         is_verified: false
       })
     });
@@ -198,7 +195,7 @@ export const getPendingUser = () => {
 export const clearPendingUser = () => localStorage.removeItem(PENDING_KEY);
 
 export const sendOtp = (email) =>
-  apiRequest('/v1/verification/send-otp', {
+  apiRequest('/v1/verification/send_otp', {
     method: 'POST',
     body: JSON.stringify({ email })
   });
@@ -209,9 +206,9 @@ const markVerified = (role, email) =>
     body: JSON.stringify({ email, is_verified: true })
   });
 
-// Kiểm tra OTP rồi đánh dấu tài khoản đã xác thực (BE verify-otp chưa tự làm việc này)
+// Kiểm tra OTP rồi đánh dấu tài khoản đã xác thực (BE verify_otp chưa tự làm việc này)
 export const verifyOtp = async ({ email, role }, otp) => {
-  await apiRequest('/v1/verification/verify-otp', {
+  await apiRequest('/v1/verification/verify_otp', {
     method: 'POST',
     body: JSON.stringify({ email, otp })
   });
@@ -229,12 +226,25 @@ export const login = async (role, email, password, remember = true) => {
     throw new Error('Sai email hoặc mật khẩu');
   }
 
+  if (role === 'candidate' && record.is_locked) {
+    throw new Error('Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.');
+  }
+
   if (role === 'candidate' && !record.is_verified) {
     setPendingUser({ email: record.email, role, name: record.full_name });
     throw new UnverifiedAccountError('Tài khoản chưa xác thực email');
   }
 
   return saveSession(toSessionUser(record, role), remember);
+};
+
+// Quản trị viên: BE kiểm tra mật khẩu (POST /v1/admin/login), chỉ trả hồ sơ khi đúng
+export const loginAdmin = async (email, password, remember = true) => {
+  const { admin } = await apiRequest('/v1/admin/login', {
+    method: 'POST',
+    body: JSON.stringify({ email: email.trim(), password })
+  });
+  return saveSession({ ...admin, id: admin.admin_id, name: admin.full_name, role: 'admin', roleName: ROLE_NAMES.admin }, remember);
 };
 
 /* ─── Cập nhật hồ sơ ──────────────────────────────────────────── */

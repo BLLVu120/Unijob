@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { Eye, EyeOff, Lock, KeyRound, ShieldCheck, Check, X, Lightbulb, RotateCcw } from 'lucide-react';
-import { COLORS, SHADOW } from '../constants/colors';
+import { COLORS, SHADOW, GRADIENT } from '../constants/colors';
 import { flex, txt, card } from '../utils/styles';
 import { changePassword } from '../services/authService';
 import PageHeader from '../components/PageHeader';
@@ -146,8 +146,6 @@ export default function ChangePassword() {
                 placeholder="Nhập mật khẩu hiện tại"
               />
 
-              <div style={{ height: 1, background: C.border }} />
-
               <PasswordField
                 label="Mật khẩu mới"
                 value={passwords.new}
@@ -222,8 +220,8 @@ export default function ChangePassword() {
             </div>
 
             <div style={{
-              ...card(), padding: 28, border: '1px solid #fde68a',
-              background: 'linear-gradient(160deg, #fffbeb 0%, #ffffff 100%)'
+              ...card(), padding: 28, border: `1px solid ${COLORS.amberBorder}`,
+              background: GRADIENT.warningSoft
             }}>
               <div style={{ ...flex('center'), gap: 12, marginBottom: 22 }}>
                 <span style={{
@@ -232,7 +230,10 @@ export default function ChangePassword() {
                 }}>
                   <Lightbulb size={20} color={C.amberDark} />
                 </span>
-                <h2 style={{ ...txt(18, 700) }}>Mẹo bảo mật</h2>
+                <div style={{ minWidth: 0 }}>
+                  <h2 style={{ ...txt(18, 700) }}>Mẹo bảo mật</h2>
+                  <p style={{ ...txt(13, 400, C.gray), marginTop: 2 }}>Giữ tài khoản của bạn luôn an toàn</p>
+                </div>
               </div>
               <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {TIPS.map(tip => (

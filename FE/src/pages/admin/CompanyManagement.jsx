@@ -1,16 +1,14 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import {
-  Building2, CheckCircle, Clock, Search, Eye, X, FileText, Hash, Layers, Users, Globe, Mail, MapPin, Briefcase, FileSearch, Check, ChevronDown
-} from 'lucide-react';
+  Building2, CheckCircle, Clock, Search, Eye, X, Layers, Users, Globe, Mail, MapPin, ChevronDown, Filter } from 'lucide-react';
 import { flex, txt, card, field } from '../../utils/styles';
-import { COLORS, TILE_GRADIENTS, GRADIENT } from '../../constants/colors';
+import { COLORS, TILE_GRADIENTS } from '../../constants/colors';
 import { PAGE_BTN_STYLE } from '../../constants/pageBtnStyle';
 import { getAllEmployers, setEmployerVerified } from '../../services/authService';
 import { jobService } from '../../services/jobService';
-import { verifyTaxCode } from '../../services/verificationService';
 import { isJobOpen, normalize } from '../../utils/jobFormat';
 import PageHeader from '../../components/PageHeader';
-import { ProfileDialog, ProfileCard, TileGrid, InfoTile, EmailText } from '../../components/ProfileKit';
+import { ProfileDialog, ProfileCard, TileGrid, InfoTile, EmailText, SectionHeading } from '../../components/ProfileKit';
 import Toast from '../../components/Toast';
 import { formatDate } from '../../utils/textUtils';
 const C = COLORS;
@@ -18,25 +16,10 @@ const C = COLORS;
 
 // Hộp thoại chi tiết doanh nghiệp — cùng bố cục trang hồ sơ công ty
 const CompanyDetailModal = ({ open, onClose, company, onApprove, onReject, busy }) => {
-  const [lookup, setLookup] = useState(null);
-  const [lookingUp, setLookingUp] = useState(false);
-
   if (!open || !company) return null;
-
-  const handleLookup = async () => {
-    setLookingUp(true);
-    try {
-      setLookup(await verifyTaxCode(company.taxCode));
-    } catch (err) {
-      setLookup({ is_valid: false, error: err.message });
-    } finally {
-      setLookingUp(false);
-    }
-  };
 
   const verified = company.status === 'verified';
   const fields = [
-    { icon: Hash, label: 'Mã số thuế', value: company.taxCode },
     { icon: Layers, label: 'Ngành nghề', value: company.field },
     { icon: Users, label: 'Quy mô', value: company.scope },
     { icon: Globe, label: 'Website', value: company.websiteRaw },
@@ -69,105 +52,24 @@ const CompanyDetailModal = ({ open, onClose, company, onApprove, onReject, busy 
         verified={verified}
         badges={[
           { icon: Building2, label: 'Nhà tuyển dụng', tone: 'purple' },
-          verified
-            ? { icon: CheckCircle, label: 'Doanh nghiệp đã xác thực', tone: 'green' }
-            : { icon: Clock, label: 'Chờ xác thực', tone: 'orange' },
-          { icon: Briefcase, label: `${company.jobCount} việc đang tuyển`, tone: 'purple' }
+          // Đã xác thực thì chỉ cần dấu tích cạnh tên; chưa xác thực vẫn hiện nhãn chờ
+          ...(verified ? [] : [{ icon: Clock, label: 'Chờ xác thực', tone: 'orange' }])
         ]}
       >
+        <SectionHeading icon={Building2}>Thông tin doanh nghiệp</SectionHeading>
         <TileGrid>
           {fields.map(f => <InfoTile key={f.label} {...f} />)}
         </TileGrid>
 
-        {/* Mô tả công ty */}
-        <div style={{
-          marginTop: 16, padding: '16px 20px', borderRadius: 14,
-          background: C.grayBg, borderLeft: `4px solid ${C.purple}`
-        }}>
-          <p style={{ ...txt(14, 600, C.gray), marginBottom: 8, ...flex('center'), gap: 7 }}>
-            <FileText size={16} /> Mô tả công ty
-          </p>
-          <p style={{ ...txt(15, 400, company.description ? C.darkGray : C.grayLight), lineHeight: 1.7, whiteSpace: 'pre-line' }}>
-            {company.description || 'Công ty chưa cập nhật mô tả.'}
-          </p>
-        </div>
-
-        {/* Tra cứu mã số thuế */}
-        <div style={{
-          marginTop: 16, padding: '14px 16px', borderRadius: 14, border: `1px solid ${C.border}`,
-          ...flex('center'), gap: 14, flexWrap: 'wrap'
-        }}>
-          <span style={{
-            width: 40, height: 40, borderRadius: 12, background: C.blueLight, flexShrink: 0,
-            ...flex('center'), justifyContent: 'center'
-          }}>
-            <FileSearch size={19} color={C.purple} />
-          </span>
-          <div style={{ flex: 1, minWidth: 200 }}>
-            <p style={{ ...txt(14, 700) }}>Tra cứu mã số thuế {company.taxCode || ''}</p>
-            <p style={{ ...txt(13, 400, C.gray), marginTop: 2 }}>Đối chiếu với dữ liệu doanh nghiệp quốc gia</p>
+        {/* Giới thiệu công ty: cùng kiểu trang chi tiết công ty */}
+        <div style={{ marginTop: 28 }}>
+          <SectionHeading icon={Building2}>Giới thiệu công ty</SectionHeading>
+          <div style={{ ...card(), padding: '18px 24px', borderLeft: `4px solid ${C.purple}` }}>
+            <p style={{ ...txt(15, 400, company.description ? C.darkGray : C.grayLight), lineHeight: 1.8, whiteSpace: 'pre-line' }}>
+              {company.description || 'Công ty chưa cập nhật phần giới thiệu.'}
+            </p>
           </div>
-          <button
-            onClick={handleLookup}
-            disabled={lookingUp || !company.taxCode}
-            style={{
-              height: 38, padding: '0 16px', borderRadius: 10, border: `1px solid ${C.blueBorder}`,
-              background: C.blueLight, color: C.purple, fontSize: 13, fontWeight: 600,
-              cursor: lookingUp ? 'wait' : !company.taxCode ? 'not-allowed' : 'pointer',
-              opacity: company.taxCode ? 1 : 0.5, ...flex('center'), gap: 6
-            }}
-          >
-            <Search size={14} /> {lookingUp ? 'Đang tra cứu...' : 'Tra cứu'}
-          </button>
         </div>
-
-        {/* Kết quả tra cứu — cùng kiểu thẻ kết quả ở trang Xác thực: icon gradient | tiêu đề + mô tả | nhãn */}
-        {lookup && (() => {
-          const ok = !!lookup.company_info || lookup.is_valid;
-          const info = lookup.company_info;
-          const tone = ok ? C.green : C.red;
-          const ResultIcon = ok ? Check : X;
-          return (
-            <div style={{
-              marginTop: 16, borderRadius: 16, overflow: 'hidden', animation: 'slideDown .2s ease',
-              border: `1px solid ${ok ? C.greenBorder : C.redBorder}`, background: ok ? C.greenBg : C.redBg
-            }}>
-              <div style={{ ...flex('center'), gap: 16, padding: '18px 20px' }}>
-                <div style={{
-                  width: 52, height: 52, borderRadius: 16, flexShrink: 0,
-                  background: ok ? GRADIENT.success : GRADIENT.danger,
-                  ...flex('center'), justifyContent: 'center', boxShadow: '0 6px 16px rgba(15, 23, 42, 0.12)'
-                }}>
-                  <ResultIcon size={26} color={C.white} strokeWidth={2.75} />
-                </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <p style={{ ...txt(17, 700), lineHeight: 1.35 }}>
-                    {info ? info.name : ok ? 'Mã số thuế đúng định dạng' : 'Không xác minh được mã số thuế'}
-                  </p>
-                  <p style={{ ...txt(13, 400, C.gray), marginTop: 2 }}>
-                    {info ? (info.internationalName || 'Thông tin đăng ký theo mã số thuế')
-                      : lookup.error || (ok ? 'Không lấy được chi tiết doanh nghiệp' : 'Mã số thuế không hợp lệ')}
-                  </p>
-                </div>
-                <span style={{
-                  padding: '5px 12px', borderRadius: 999, fontSize: 12, fontWeight: 600, flexShrink: 0,
-                  background: C.white, color: tone, border: `1px solid ${ok ? C.greenBorder : C.redBorder}`
-                }}>
-                  {info ? 'Tìm thấy' : ok ? 'Hợp lệ' : 'Không hợp lệ'}
-                </span>
-              </div>
-              {info?.address && (
-                <div style={{
-                  ...flex('flex-start'), gap: 8, padding: '12px 20px', background: C.white,
-                  borderTop: `1px solid ${C.greenBorder}`, ...txt(14, 400, C.darkGray), lineHeight: 1.6
-                }}>
-                  <MapPin size={16} color={C.green} style={{ flexShrink: 0, marginTop: 2 }} />
-                  <span><span style={{ ...txt(14, 600, C.gray) }}>Địa chỉ đăng ký: </span>{info.address}</span>
-                </div>
-              )}
-            </div>
-          );
-        })()}
       </ProfileCard>
     </ProfileDialog>
   );
@@ -190,8 +92,6 @@ const loadCompanies = async () => {
       id: emp.emp_id,
       email: emp.email,
       name: emp.emp_name,
-      taxCode: emp.tax_code,
-      taxId: emp.tax_code ? `MST: ${emp.tax_code}` : 'Chưa có MST',
       industry: emp.field || '—',
       field: emp.field || '',
       jobCount: openJobs,
@@ -260,7 +160,7 @@ export default function CompanyManagement() {
     const q = normalize(filters.q.trim());
     return companies
       .filter(c =>
-        (!q || normalize(`${c.name} ${c.taxCode} ${c.email}`).includes(q)) &&
+        (!q || normalize(`${c.name} ${c.email}`).includes(q)) &&
         (!filters.status || c.status === filters.status) &&
         (!filters.field || c.field === filters.field)
       )
@@ -361,7 +261,7 @@ export default function CompanyManagement() {
           <div style={{ ...flex('center'), gap: 10, flex: 1, ...field() }}>
             <Search size={18} color={C.grayLight} />
             <input
-              placeholder="Tìm kiếm theo tên công ty, mã số thuế, email..."
+              placeholder="Tìm kiếm theo tên công ty, email..."
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && applyFilters()}
@@ -405,7 +305,7 @@ export default function CompanyManagement() {
             }
           ].map(group => (
             <div key={group.key} style={{ ...flex('center'), gap: 10, flexWrap: 'wrap' }}>
-              <span style={{ ...txt(14, 600, C.gray), width: 96, flexShrink: 0 }}>{group.label}</span>
+              <span style={{ ...txt(14, 600, C.gray), ...flex('center'), gap: 6, width: 118, flexShrink: 0 }}><Filter size={15} /> {group.label}</span>
               {group.tabs.map(tab => {
                 const active = filters[group.key] === tab.id;
                 const n = tab.id ? group.count(tab.id) : companies.length;
@@ -444,15 +344,6 @@ export default function CompanyManagement() {
         }}>
           {currentCompanies.length > 0 ? (
             <>
-              <div style={{
-                padding: '20px 24px',
-                borderBottom: `1px solid ${C.border}`
-              }}>
-                <h2 style={{ ...txt(18, 700) }}>
-                  Danh sách doanh nghiệp ({displayCompanies.length.toLocaleString()})
-                </h2>
-              </div>
-
               <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr style={{ background: C.grayBg }}>
@@ -485,7 +376,7 @@ export default function CompanyManagement() {
                           </div>
                           <div>
                             <p style={{ ...txt(14, 600) }}>{company.name}</p>
-                            <p style={{ ...txt(13, 400, C.gray) }}>{company.taxId}</p>
+                            <p style={{ ...txt(13, 400, C.gray) }}>{company.email || 'Chưa có email'}</p>
                           </div>
                         </div>
                       </td>

@@ -17,7 +17,7 @@ const CONTENT = {
     title: 'Đang xác nhận thanh toán', text: 'Vui lòng không đóng trang trong giây lát...'
   },
   success: {
-    icon: Check, gradient: 'linear-gradient(135deg, #047857 0%, #10b981 55%, #34d399 100%)',
+    icon: Check, gradient: GRADIENT.successDeep,
     tint: C.greenBg, color: C.green,
     title: 'Thanh toán thành công', text: 'Giao dịch đã được VNPay xác nhận và ghi nhận vào tài khoản của bạn.'
   },
@@ -27,7 +27,7 @@ const CONTENT = {
     title: 'Thanh toán chưa hoàn tất', text: 'Giao dịch đã bị hủy hoặc không thành công. Bạn chưa bị trừ tiền.'
   },
   unknown: {
-    icon: SearchX, gradient: 'linear-gradient(135deg, #475569 0%, #64748b 55%, #94a3b8 100%)',
+    icon: SearchX, gradient: GRADIENT.neutral,
     tint: C.grayBg, color: C.gray,
     title: 'Không tìm thấy giao dịch', text: 'Không có giao dịch nào đang chờ xác nhận trên trình duyệt này.'
   },

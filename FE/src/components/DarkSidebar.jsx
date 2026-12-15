@@ -3,24 +3,30 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { COLORS, GRADIENT, DARK } from '../constants/colors';
 import Logo from './Logo';
 import { getCurrentUser } from '../services/authService';
+import { getInitials } from '../utils/textUtils';
 const C = COLORS;
 
-// Thanh bên tối cho khu vực quản trị (admin / moderator)
-const DarkSidebar = ({ handleLogout }) => {
+const ADMIN_MENU = [
+  { icon: Users, label: 'Người dùng', path: '/internal/admin/users' },
+  { icon: Building2, label: 'Doanh nghiệp', path: '/internal/admin/companies' },
+  { icon: FileCheck, label: 'Duyệt tin tuyển dụng', path: '/internal/admin/job-approval' }
+];
+
+/*
+ * Thanh bên tối cố định bên trái — dùng cho khu vực quản trị (admin) và nhà tuyển dụng.
+ * Mặc định là menu admin; nhà tuyển dụng truyền menu / homePath / subtitle riêng.
+ */
+const DarkSidebar = ({
+  handleLogout,
+  menu = ADMIN_MENU,
+  homePath = '/internal/admin/users',
+  subtitle = 'Admin Panel',
+  avatarText
+}) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const user = getCurrentUser();
-  const role = user?.role;
-  const isAdmin = role === 'admin';
-
-  const nav = isAdmin
-    ? [
-        { icon: Users, label: 'Người dùng', path: '/internal/admin/users' },
-        { icon: Building2, label: 'Doanh nghiệp', path: '/internal/admin/companies' }
-      ]
-    : [
-        { icon: FileCheck, label: 'Duyệt tin tuyển dụng', path: '/internal/moderator/job-approval' }
-      ];
+  const nav = menu;
 
   const logout = () => {
     handleLogout();
@@ -42,13 +48,10 @@ const DarkSidebar = ({ handleLogout }) => {
       zIndex: 50
     }}>
       <div style={{ padding: '0 8px 28px' }}>
-        <Logo to={isAdmin ? '/internal/admin/users' : '/internal/moderator/job-approval'} dark subtitle={isAdmin ? 'Admin Panel' : 'Moderator Panel'} />
+        <Logo to={homePath} dark subtitle={subtitle} />
       </div>
 
-      <p style={{ fontSize: 11, fontWeight: 700, color: DARK.label, letterSpacing: '.08em', padding: '0 12px 8px' }}>
-        QUẢN TRỊ
-      </p>
-      <nav style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
+      <nav style={{ flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 2 }}>
         {nav.map(({ icon: Icon, label, path }) => {
           const active = pathname.startsWith(path);
           return (
@@ -82,10 +85,10 @@ const DarkSidebar = ({ handleLogout }) => {
             width: 38, height: 38, borderRadius: 10, background: GRADIENT.primary, flexShrink: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center', color: C.white, fontWeight: 700, fontSize: 13
           }}>
-            {isAdmin ? 'AD' : 'MD'}
+            {avatarText || getInitials(user?.name)}
           </div>
           <div style={{ minWidth: 0 }}>
-            <p style={{ fontSize: 14, fontWeight: 600, color: C.white }}>{user?.name || (isAdmin ? 'Admin' : 'Moderator')}</p>
+            <p style={{ fontSize: 14, fontWeight: 600, color: C.white, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user?.name || 'Admin'}</p>
             <p style={{ fontSize: 12, color: DARK.muted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user?.email}</p>
           </div>
         </div>

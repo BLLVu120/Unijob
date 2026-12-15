@@ -10,8 +10,7 @@ import { jobService } from './jobService';
  *      (/v1/payment/verify_return), rồi cập nhật giao dịch và áp dụng kết quả
  *      (gia hạn tin / kích hoạt gói).
  *
- * provider_id lưu dạng "vnpay|<mã giao dịch>|<loại>|<tham chiếu>" để biết giao dịch mua gì
- * (giao dịch cũ dạng "payos|..." vẫn đọc được).
+ * provider_id lưu dạng "vnpay|<mã giao dịch>|<loại>|<tham chiếu>" để biết giao dịch mua gì.
  *
  * Lưu ý: chưa có IPN (VNPay gọi thẳng về server) vì cần URL public; khi lên production nên bổ sung.
  */

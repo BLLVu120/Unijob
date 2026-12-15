@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { User, Users, Building2, Mail, Lock, Eye, EyeOff, Phone, MapPin, Calendar, Briefcase, IdCard, ChevronDown } from 'lucide-react';
+import { User, Users, Building2, Mail, Lock, Eye, EyeOff, Phone, MapPin, Calendar, Briefcase, ChevronDown } from 'lucide-react';
 import { COLORS } from '../constants/colors';
 import { registerCandidate, registerEmployer } from '../services/authService';
 import AuthHero from '../components/AuthHero';
@@ -134,7 +134,6 @@ const navigate = useNavigate();
     birthDate: '',
     gender: '',
     address: '',
-    IdCard: '',
     agreed: false
   });
   const [showPassword, setShowPassword] = useState(false);
@@ -181,11 +180,6 @@ const navigate = useNavigate();
 
     if (!formData.address)
       newErrors.address = 'Vui lòng nhập địa chỉ';
-
-    if (!formData.IdCard)
-      newErrors.IdCard = 'Vui lòng nhập số CMND/CCCD';
-    else if (formData.IdCard.length !== 12 || !/^\d+$/.test(formData.IdCard))
-      newErrors.IdCard = 'Vui lòng nhập số CMND/CCCD hợp lệ (12 chữ số)';
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -393,20 +387,6 @@ const navigate = useNavigate();
       </div>
 
       <InputField
-        label="Số CMND/CCCD"
-        placeholder="Nhập số CMND/CCCD"
-        icon={IdCard}
-        required
-        value={formData.IdCard}
-        onChange={(val) => setFormData({...formData, IdCard: val})}
-      />
-      {errors.IdCard && (
-        <div style={{ fontSize: '12px', color: COLORS.red, marginTop: '-10px', marginBottom: '15px' }}>
-          {errors.IdCard}
-        </div>
-      )}
-
-      <InputField
         label="Địa chỉ"
         placeholder="Nhập địa chỉ nhà"
         icon={MapPin}
@@ -488,9 +468,7 @@ const navigate = useNavigate();
     password: '',
     confirmPassword: '',
     companyName: '',
-    IdCard: '',
     address: '',
-    taxRegistrationNumber: '',
     agreed: false
   });
   const [showPassword, setShowPassword] = useState(false);
@@ -524,16 +502,8 @@ const navigate = useNavigate();
       if (!formData.companyName)
         newErrors.companyName = 'Vui lòng nhập tên công ty';
 
-      if (!formData.IdCard)
-        newErrors.IdCard = 'Vui lòng nhập số CMND/CCCD';
-      else if (formData.IdCard.length !== 12 || !/^\d+$/.test(formData.IdCard))
-        newErrors.IdCard = 'Vui lòng nhập số CMND/CCCD hợp lệ (12 chữ số)';
-
       if (!formData.address)
         newErrors.address = 'Vui lòng nhập địa chỉ';
-
-      if (!formData.taxRegistrationNumber)
-        newErrors.taxRegistrationNumber = 'Vui lòng nhập mã số thuế';
 
       if (!formData.agreed)
         newErrors.agreed = 'Bạn phải đồng ý điều khoản';
@@ -671,20 +641,6 @@ const navigate = useNavigate();
       )}
 
       <InputField
-        label="Số CMND/CCCD"
-        placeholder="Nhập số CMND/CCCD"
-        icon={IdCard}
-        required
-        value={formData.IdCard}
-        onChange={(val) => setFormData({...formData, IdCard: val})}
-      />
-      {errors.IdCard && (
-        <div style={{ fontSize: '12px', color: COLORS.red, marginTop: '-10px', marginBottom: '15px' }}>
-          {errors.IdCard}
-        </div>
-      )}
-
-      <InputField
         label="Địa chỉ"
         placeholder="Nhập địa chỉ"
         icon={MapPin}
@@ -695,20 +651,6 @@ const navigate = useNavigate();
       {errors.address && (
         <div style={{ fontSize: '12px', color: COLORS.red, marginTop: '-10px', marginBottom: '15px' }}>
           {errors.address}
-        </div>
-      )}
-
-      <InputField
-        label="Mã số thuế"
-        placeholder="Nhập mã số thuế"
-        icon={IdCard}
-        required
-        value={formData.taxRegistrationNumber}
-        onChange={(val) => setFormData({...formData, taxRegistrationNumber: val})}
-      />
-      {errors.taxRegistrationNumber && (
-        <div style={{ fontSize: '12px', color: COLORS.red, marginTop: '-10px', marginBottom: '15px' }}>
-          {errors.taxRegistrationNumber}
         </div>
       )}
 

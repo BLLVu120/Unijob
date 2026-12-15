@@ -134,6 +134,7 @@ const ApplyModal = ({ open, onClose, setToast, job, employer }) => {
             setFile(null);
             onClose();
           }}
+          aria-label="Đóng"
           style={{
             width: 32, height: 32, borderRadius: '50%', border: 'none',
             background: 'rgba(255,255,255,0.25)', cursor: 'pointer',
@@ -145,7 +146,7 @@ const ApplyModal = ({ open, onClose, setToast, job, employer }) => {
 
       <div style={{ padding: '24px 28px 28px' }}>
         <div style={{
-          background: COLORS.orangeBg, border: '1px solid #fed7aa', borderLeft: '4px solid #f97316', borderRadius: 10,
+          background: COLORS.orangeBg, border: `1px solid ${COLORS.orangeBorder}`, borderLeft: `4px solid ${COLORS.orange}`, borderRadius: 10,
           padding: '12px 16px', marginBottom: 22
         }}>
           <p style={{ ...txt(15, 600, COLORS.navy), ...flex('center'), gap: 6 }}>
@@ -412,7 +413,7 @@ export default function JobDetailPage() {
         {/* Thẻ công ty: nền tím nhạt chuyển dần sang trắng */}
         <div style={{
           ...card(), padding: 24, border: `1px solid ${COLORS.blueBorder}`,
-          background: 'linear-gradient(160deg, #ebe7ff 0%, #f5f3ff 55%, #ffffff 100%)'
+          background: GRADIENT.purpleSoft
         }}>
           <div style={{ ...flex('center'), gap: 14, marginBottom: 18 }}>
             <div style={{

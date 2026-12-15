@@ -16,9 +16,7 @@ const COLUMNS = [
   {
     title: 'Dành cho nhà tuyển dụng',
     links: [
-      { label: 'Đăng tin tuyển dụng', to: '/employer/jobs' },
-      { label: 'Gói dịch vụ', to: '/employer/subscription' },
-      { label: 'Xác thực doanh nghiệp', to: '/employer/verification' }
+      { label: 'Đăng tin tuyển dụng', to: '/employer/jobs' }
     ]
   },
   {

@@ -25,7 +25,7 @@ export const applicationService = {
 
     let res;
     try {
-      res = await fetch(`${API_BASE}/v1/application/upload-cv`, { method: 'POST', body: formData });
+      res = await fetch(`${API_BASE}/v1/application/upload_cv`, { method: 'POST', body: formData });
     } catch {
       throw new Error('Không kết nối được máy chủ. Vui lòng thử lại sau.');
     }

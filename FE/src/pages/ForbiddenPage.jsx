@@ -5,8 +5,7 @@ import { getCurrentUser } from '../services/authService';
 const ROLE_LABEL = {
   candidate: 'ứng viên',
   employer: 'nhà tuyển dụng',
-  admin: 'quản trị viên',
-  moderator: 'kiểm duyệt viên'
+  admin: 'quản trị viên'
 };
 
 // 403: đã đăng nhập nhưng vai trò không được vào trang này

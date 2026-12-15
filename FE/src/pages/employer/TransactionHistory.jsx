@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Search, Download, CheckCircle, XCircle, FileText, Clock } from 'lucide-react';
+import { Search, Download, CheckCircle, XCircle, FileText, Clock, Filter } from 'lucide-react';
 import { flex, txt, card, field } from '../../utils/styles';
 import { COLORS } from '../../constants/colors';
 import { PAGE_BTN_STYLE } from '../../constants/pageBtnStyle';
@@ -12,7 +12,7 @@ const C = COLORS;
 const STATUS_MAP = { completed: 'success', failed: 'failed', pending: 'pending', processing: 'pending' };
 
 const toRow = (tx) => {
-  const { provider, orderCode, kind, ref } = parseProvider(tx.provider_id);
+  const { orderCode, kind, ref } = parseProvider(tx.provider_id);
   const date = new Date(tx.updated_at || tx.created_at);
   return {
     id: orderCode ? `#${orderCode}` : tx.transaction_id.slice(0, 8).toUpperCase(),
@@ -20,7 +20,7 @@ const toRow = (tx) => {
     isoDate: date.toISOString().slice(0, 10),
     service: describeTransaction(tx),
     packageKey: kind === 'plan' ? ref : kind,
-    method: provider === 'payos' ? 'payOS' : 'VNPay',
+    method: 'VNPay',
     amount: formatNumber(tx.amount),
     rawAmount: tx.amount,
     status: STATUS_MAP[tx.status] || 'pending'
@@ -164,7 +164,7 @@ export default function TransactionHistory() {
             { label: 'Dịch vụ:', key: 'pkg', tabs: PACKAGE_TABS, count: id => transactions.filter(t => t.packageKey === id).length }
           ].map(group => (
             <div key={group.key} style={{ ...flex('center'), gap: 10, flexWrap: 'wrap' }}>
-              <span style={{ ...txt(14, 600, C.gray), width: 84, flexShrink: 0 }}>{group.label}</span>
+              <span style={{ ...txt(14, 600, C.gray), ...flex('center'), gap: 6, width: 106, flexShrink: 0 }}><Filter size={15} /> {group.label}</span>
               {group.tabs.map(tab => {
                 const active = filters[group.key] === tab.id;
                 const n = tab.id ? group.count(tab.id) : transactions.length;

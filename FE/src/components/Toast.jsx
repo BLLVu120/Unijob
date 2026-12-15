@@ -1,14 +1,15 @@
 import { useEffect } from 'react';
 import { X, CheckCircle2, AlertCircle, TriangleAlert } from 'lucide-react';
-import { COLORS, SHADOW } from '../constants/colors';
+import { COLORS, SHADOW, GRADIENT } from '../constants/colors';
 import { flex, txt } from '../utils/styles';
 
 const C = COLORS;
 
+// Mỗi loại một gradient đậm làm nền (chữ + icon trắng)
 const TYPES = {
-  success: { color: C.green, bg: C.greenBg, border: C.greenBorder, icon: CheckCircle2 },
-  error: { color: C.red, bg: C.redBg, border: C.redBorder, icon: AlertCircle },
-  warning: { color: C.orange, bg: C.orangeBg, border: C.orangeLight, icon: TriangleAlert }
+  success: { bg: GRADIENT.toastSuccess, icon: CheckCircle2 },
+  error: { bg: GRADIENT.toastError, icon: AlertCircle },
+  warning: { bg: GRADIENT.toastWarning, icon: TriangleAlert }
 };
 
 /**
@@ -36,22 +37,17 @@ export default function Toast({ message, type = 'error', onClose, duration = 400
     <div role="status" style={{
       position: 'fixed', right: 24, bottom: 24, zIndex: 10000, maxWidth: 380,
       ...flex('center'), gap: 12, padding: '14px 14px 14px 16px', borderRadius: 14,
-      background: C.white, border: `1px solid ${t.border}`,
-      borderLeft: `4px solid ${t.color}`, boxShadow: SHADOW.lg, animation: 'toastIn .25s ease'
+      background: t.bg, boxShadow: SHADOW.lg, animation: 'toastIn .25s ease'
     }}>
-      <span style={{
-        width: 32, height: 32, borderRadius: 10, flexShrink: 0, background: t.bg,
-        ...flex('center'), justifyContent: 'center'
-      }}>
-        <Icon size={18} color={t.color} />
-      </span>
-      <span style={{ ...txt(14, 600, C.navy), flex: 1 }}>{msg.text}</span>
+      {/* Chữ có dấu tiếng Việt làm phần thân chữ lệch xuống: hạ icon 1px cho cân */}
+      <Icon size={20} color={C.white} style={{ flexShrink: 0, display: 'block', marginTop: 1 }} />
+      <span style={{ ...txt(14, 600, C.white), lineHeight: '20px', flex: 1 }}>{msg.text}</span>
       {onClose && (
         <button onClick={onClose} title="Đóng" style={{
           width: 28, height: 28, borderRadius: 8, border: 'none', background: 'transparent',
           cursor: 'pointer', ...flex('center'), justifyContent: 'center', flexShrink: 0
         }}>
-          <X size={16} color={C.gray} />
+          <X size={16} color="rgba(255,255,255,0.85)" />
         </button>
       )}
     </div>

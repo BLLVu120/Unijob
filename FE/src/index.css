@@ -109,6 +109,12 @@ th {
   background: #b6bccb;
 }
 
+/* Mục trong hộp thoại form (FormSection): kẻ một đường mảnh giữa các mục liền nhau */
+.form-section + .form-section {
+  padding-top: 24px;
+  border-top: 1px solid #e6e8f0;
+}
+
 @keyframes slideDown {
   from { opacity: 0; transform: translateY(-6px); }
   to { opacity: 1; transform: translateY(0); }

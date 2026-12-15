@@ -7,7 +7,6 @@ export default function MainLayout({ user, onLogout }) {
     <>
       <Navbar
         isLoggedIn={!!user}
-        isEmployer={user?.role === 'employer'}
         userData={user}
         onLogout={onLogout}
       />

@@ -1,13 +1,11 @@
 import { CheckCircle2, ArrowRight, Mail, Check, Search } from 'lucide-react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { COLORS, SHADOW } from '../constants/colors';
+import { COLORS, SHADOW, GRADIENT } from '../constants/colors';
 import { flex, txt } from '../utils/styles';
 
 const C = COLORS;
 
 const STEPS = ['Đăng ký', 'Xác thực email', 'Hoàn tất'];
-const SUCCESS_GRADIENT = 'linear-gradient(135deg, #059669 0%, #10b981 55%, #34d399 100%)';
-
 const VerificationConfirmationPage = () => {
   const navigate = useNavigate();
   const { state } = useLocation();
@@ -20,7 +18,7 @@ const VerificationConfirmationPage = () => {
     <div style={{
       fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
       minHeight: 'calc(100vh - 64px)', position: 'relative', overflow: 'hidden',
-      background: 'linear-gradient(180deg, #effbf5 0%, #f8f9fc 60%)',
+      background: GRADIENT.pageGreen,
       display: 'flex', flexDirection: 'column'
     }}>
       {/* Khối trang trí nền */}
@@ -56,7 +54,7 @@ const VerificationConfirmationPage = () => {
             boxShadow: '0 24px 60px rgba(5, 150, 105, 0.12)', overflow: 'hidden'
           }}>
             {/* Đầu thẻ gradient xanh lá */}
-            <div style={{ background: SUCCESS_GRADIENT, padding: '32px 32px 28px', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
+            <div style={{ background: GRADIENT.successBright, padding: '32px 32px 28px', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
               <div style={{ position: 'absolute', width: 200, height: 200, borderRadius: '50%', background: 'rgba(255,255,255,0.10)', top: -90, right: -60 }} />
               <div style={{ position: 'absolute', width: 140, height: 140, borderRadius: '50%', background: 'rgba(255,255,255,0.08)', bottom: -80, left: -40 }} />
               <div style={{

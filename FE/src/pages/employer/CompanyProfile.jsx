@@ -1,12 +1,13 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Building2, Layers, Users, Mail, Globe, MapPin, CheckCircle2, ShieldAlert, FileText, AlertCircle } from 'lucide-react';
+import { Building2, Layers, Users, Mail, Globe, MapPin, ShieldAlert, FileText, Eye, Edit2 } from 'lucide-react';
 import { COLORS, TILE_GRADIENTS } from '../../constants/colors';
-import { flex, txt } from '../../utils/styles';
+import { txt, card, flex } from '../../utils/styles';
 import { getCurrentUser, refreshSession, updateEmployerProfile } from '../../services/authService';
 import PageHeader from '../../components/PageHeader';
+import { getInitials } from '../../utils/textUtils';
 import {
   MessageBanner, ProfileCard, TileGrid, InfoTile, EmailText, ProfileModal, FormField, FormSelect, FormSection,
-  SectionHeading
+  SectionHeading, ProfileDialog
 } from '../../components/ProfileKit';
 
 const C = COLORS;
@@ -32,13 +33,11 @@ const toCompany = (emp) => ({
   description: emp?.description || ''
 });
 
-const initials = (name) =>
-  (name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
-
 export default function CompanyProfile() {
   const [user, setUser] = useState(getCurrentUser);
   const [form, setForm] = useState(() => toCompany(getCurrentUser()));
   const [editing, setEditing] = useState(false);
+  const [viewing, setViewing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState(null);
 
@@ -59,7 +58,6 @@ export default function CompanyProfile() {
   const set = (field) => (value) => setForm(f => ({ ...f, [field]: value }));
 
   const fields = [
-    { icon: Building2, label: 'Tên công ty', value: view.name },
     { icon: Layers, label: 'Ngành nghề', value: view.industry },
     { icon: Users, label: 'Quy mô', value: view.size },
     { icon: Globe, label: 'Website', value: view.website },
@@ -105,6 +103,12 @@ export default function CompanyProfile() {
     }
   };
 
+  const badges = [
+    { icon: Building2, label: 'Nhà tuyển dụng', tone: 'purple' },
+    // Đã xác thực thì chỉ cần dấu tích cạnh tên; chưa xác thực vẫn hiện nhãn cảnh báo
+    ...(verified ? [] : [{ icon: ShieldAlert, label: 'Doanh nghiệp chưa xác thực', tone: 'orange' }])
+  ];
+
   return (
     <div style={{
       fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
@@ -116,37 +120,59 @@ export default function CompanyProfile() {
         {!editing && <MessageBanner message={message} onClose={clearMessage} />}
 
         <ProfileCard
-          initials={initials(view.name)}
+          initials={getInitials(view.name)}
           name={view.name || 'Công ty'}
           verified={verified}
-          badges={[
-            { icon: Building2, label: 'Nhà tuyển dụng', tone: 'purple' },
-            verified
-              ? { icon: CheckCircle2, label: 'Doanh nghiệp đã xác thực', tone: 'green' }
-              : { icon: ShieldAlert, label: 'Doanh nghiệp chưa xác thực', tone: 'orange' }
-          ]}
-          editLabel="Sửa thông tin"
+          badges={badges}
+          actions={
+            <button onClick={() => setViewing(true)} style={{
+              height: 42, padding: '0 18px', borderRadius: 12, border: '1px solid rgba(255,255,255,0.5)',
+              background: 'rgba(255,255,255,0.15)', color: C.white, fontSize: 14, fontWeight: 600,
+              cursor: 'pointer', ...flex('center'), gap: 8
+            }}>
+              <Eye size={16} /> Chi tiết
+            </button>
+          }
+          editLabel="Chỉnh sửa"
           onEdit={openEdit}
-        >
-          <SectionHeading icon={Building2}>Thông tin doanh nghiệp</SectionHeading>
-          <TileGrid>
-            {fields.map(f => <InfoTile key={f.label} {...f} />)}
-          </TileGrid>
+        />
+      </main>
 
-          {/* Mô tả công ty: vẫn trong thẻ chính, tiêu đề nằm ngoài khung nội dung */}
-          <div style={{ marginTop: 28 }}>
-            <SectionHeading icon={FileText}>Mô tả công ty</SectionHeading>
-            <div style={{ padding: '16px 20px', borderRadius: 14, background: C.grayBg, borderLeft: `4px solid ${C.purple}` }}>
+      {/* Hộp thoại xem thông tin doanh nghiệp + giới thiệu công ty */}
+      <ProfileDialog
+        open={viewing}
+        onClose={() => setViewing(false)}
+        maxWidth={1080}
+        footer={
+          <button onClick={() => { setViewing(false); openEdit(); }} style={{
+            height: 42, padding: '0 20px', borderRadius: 12, border: 'none', background: C.purple, color: C.white,
+            fontSize: 14, fontWeight: 600, cursor: 'pointer', ...flex('center'), gap: 8
+          }}>
+            <Edit2 size={16} /> Chỉnh sửa
+          </button>
+        }
+      >
+        <ProfileCard flat initials={getInitials(view.name)} name={view.name || 'Công ty'} verified={verified} badges={badges}>
+          <section>
+            <SectionHeading icon={Building2}>Thông tin doanh nghiệp</SectionHeading>
+            <TileGrid>
+              {fields.map(f => <InfoTile key={f.label} {...f} />)}
+            </TileGrid>
+          </section>
+
+          <section style={{ marginTop: 28 }}>
+            <SectionHeading icon={Building2}>Giới thiệu công ty</SectionHeading>
+            <div style={{ ...card(), padding: '18px 24px', borderLeft: `4px solid ${C.purple}` }}>
               <p style={{
                 ...txt(15, 400, view.description ? C.darkGray : C.grayLight),
-                lineHeight: 1.7, whiteSpace: 'pre-line'
+                lineHeight: 1.8, whiteSpace: 'pre-line'
               }}>
                 {view.description || 'Chưa có mô tả. Bấm "Sửa thông tin" để giới thiệu công ty với ứng viên.'}
               </p>
             </div>
-          </div>
+          </section>
         </ProfileCard>
-      </main>
+      </ProfileDialog>
 
       <ProfileModal
         open={editing}
@@ -154,16 +180,9 @@ export default function CompanyProfile() {
         title="Chỉnh sửa thông tin công ty"
         onSave={saveEdit}
         saving={saving}
+        error={message?.type === 'error' ? message.text : ''}
         maxWidth={640}
       >
-        {message?.type === 'error' && (
-          <div style={{
-            ...flex('center'), gap: 8, padding: '12px 14px', borderRadius: 12,
-            background: C.redBg, border: '1px solid #fbcaca', ...txt(14, 500, C.red)
-          }}>
-            <AlertCircle size={16} /> {message.text}
-          </div>
-        )}
         <FormSection icon={Building2} title="Thông tin cơ bản">
           <FormField label="Tên công ty" value={form.name} onChange={set('name')} placeholder="Nhập tên công ty" required full />
           <FormSelect

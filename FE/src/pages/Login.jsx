@@ -1,45 +1,29 @@
 import { useState } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import {
-  User, Building2, ShieldCheck, FileCheck, Mail, Lock, Eye, EyeOff
+  User, Building2, ShieldCheck, Mail, Lock, Eye, EyeOff
 } from 'lucide-react';
 import { COLORS } from '../constants/colors';
 import { ROLE_HOME } from '../constants/routes';
-import { login, saveSession, UnverifiedAccountError } from '../services/authService';
+import { login, loginAdmin, UnverifiedAccountError } from '../services/authService';
 import AuthHero from '../components/AuthHero';
 import FormError from '../components/FormError';
 
-// Các vai trò đăng nhập (admin / kiểm duyệt viên dùng chung trang này)
+// Các vai trò đăng nhập (quản trị viên dùng chung trang này)
 const ROLES = [
   { key: 'candidate', icon: User, title: 'Ứng viên', subtitle: 'Tìm việc làm' },
   { key: 'employer', icon: Building2, title: 'Nhà tuyển dụng', subtitle: 'Đăng tin tuyển' },
-  { key: 'admin', icon: ShieldCheck, title: 'Quản trị viên', subtitle: 'Quản lý hệ thống' },
-  { key: 'moderator', icon: FileCheck, title: 'Kiểm duyệt viên', subtitle: 'Duyệt tin tuyển' }
+  { key: 'admin', icon: ShieldCheck, title: 'Quản trị viên', subtitle: 'Quản lý hệ thống, duyệt tin tuyển' }
 ];
 
 const REDIRECT_MAP = ROLE_HOME;
-
-// Tài khoản nội bộ cố định (BE chưa có API đăng nhập cho admin / kiểm duyệt viên)
-const INTERNAL_ACCOUNTS = {
-  'admin@gmail.com': { name: 'Admin System', password: '123456', role: 'admin' },
-  'moderator@gmail.com': { name: 'Moderator', password: '123456', role: 'moderator' }
-};
-
-const loginInternal = (role, email, password, remember) => {
-  const account = INTERNAL_ACCOUNTS[email.trim().toLowerCase()];
-  if (!account || account.password !== password || account.role !== role) {
-    throw new Error('Sai email hoặc mật khẩu');
-  }
-  const session = { name: account.name, role: account.role, email: email.trim().toLowerCase() };
-  return saveSession(session, remember);
-};
 
 const submitLogin = async ({ role, email, password, remember, setUser, setErrors, setLoading, navigate }) => {
   setLoading(true);
   setErrors({});
   try {
-    const loggedUser = role === 'admin' || role === 'moderator'
-      ? loginInternal(role, email, password, remember)
+    const loggedUser = role === 'admin'
+      ? await loginAdmin(email, password, remember)
       : await login(role, email, password, remember);
     setUser(loggedUser);
     navigate(REDIRECT_MAP[role]);
@@ -54,17 +38,19 @@ const submitLogin = async ({ role, email, password, remember, setUser, setErrors
   }
 };
 
-// Thẻ chọn vai trò: lưới 2 x 2, nội dung mỗi thẻ nằm ngang (icon trái, chữ phải)
+// Thẻ chọn vai trò: lưới 2 cột (thẻ lẻ cuối cùng chiếm cả hàng), nội dung mỗi thẻ nằm ngang (icon trái, chữ phải)
 const RoleSelector = ({ selectedRole, onRoleChange }) => (
   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '24px' }}>
-    {ROLES.map(({ key, icon: Icon, title, subtitle }) => {
+    {ROLES.map(({ key, icon: Icon, title, subtitle }, i) => {
       const active = selectedRole === key;
+      const fullRow = ROLES.length % 2 === 1 && i === ROLES.length - 1;
       return (
         <button
           key={key}
           type="button"
           onClick={() => onRoleChange(key)}
           style={{
+            gridColumn: fullRow ? '1 / -1' : 'auto',
             padding: '12px',
             borderRadius: '14px',
             border: `2px solid ${active ? COLORS.purple : COLORS.border}`,
@@ -230,7 +216,7 @@ const Login = ({ setUser }) => {
   const [searchParams] = useSearchParams();
   const [selectedRole, setSelectedRole] = useState(() => {
     const r = searchParams.get('role');
-    return ['candidate', 'employer', 'admin', 'moderator'].includes(r) ? r : 'candidate';
+    return ROLES.some(role => role.key === r) ? r : 'candidate';
   });
 
 

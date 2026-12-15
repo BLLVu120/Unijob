@@ -1,9 +1,9 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
-  MapPin, ChevronLeft, ChevronRight, Coffee, ShoppingCart, GraduationCap, Monitor, Megaphone, Truck, Palette, FileText, Search, ShieldCheck, Briefcase, Building2, ArrowRight, Sparkles, Plus
+  MapPin, ChevronLeft, ChevronRight, Coffee, ShoppingCart, GraduationCap, Monitor, Megaphone, Truck, Palette, FileText, Search, ShieldCheck, Briefcase, Building2, ArrowRight, Sparkles
 } from 'lucide-react';
-import { COLORS, SHADOW, GRADIENT, DARK } from '../constants/colors';
+import { COLORS, SHADOW, GRADIENT } from '../constants/colors';
 import { jobService } from '../services/jobService';
 import { getCurrentUser } from '../services/authService';
 import { LOCATIONS, matchesIndustry } from '../utils/jobFormat';
@@ -18,21 +18,20 @@ const CONTAINER = { maxWidth: 1200, margin: '0 auto', padding: '0 32px' };
 // Mỗi ngành một màu gradient riêng (dùng cho thẻ "Khám phá theo lĩnh vực")
 const CATEGORIES = [
   { key: 'fnb', icon: Coffee, title: 'F&B - Nhà hàng', gradient: GRADIENT.warning },
-  { key: 'retail', icon: ShoppingCart, title: 'Bán hàng', gradient: 'linear-gradient(135deg, #ec4899 0%, #f472b6 100%)' },
+  { key: 'retail', icon: ShoppingCart, title: 'Bán hàng', gradient: GRADIENT.pink },
   { key: 'education', icon: GraduationCap, title: 'Gia sư - Dạy học', gradient: GRADIENT.purple },
-  { key: 'tech', icon: Monitor, title: 'Công nghệ thông tin', gradient: 'linear-gradient(135deg, #2563eb 0%, #60a5fa 100%)' },
+  { key: 'tech', icon: Monitor, title: 'Công nghệ thông tin', gradient: GRADIENT.blue },
   { key: 'marketing', icon: Megaphone, title: 'Marketing', gradient: GRADIENT.danger },
   { key: 'delivery', icon: Truck, title: 'Giao hàng', gradient: GRADIENT.cyan },
-  { key: 'design', icon: Palette, title: 'Thiết kế', gradient: 'linear-gradient(135deg, #9333ea 0%, #c084fc 100%)' },
+  { key: 'design', icon: Palette, title: 'Thiết kế', gradient: GRADIENT.violet },
   { key: 'office', icon: FileText, title: 'Hành chính', gradient: GRADIENT.success }
 ];
 
-// dark: dùng trên nền tối (chữ sáng)
-const SectionTitle = ({ eyebrow, title, action, dark = false }) => (
+const SectionTitle = ({ eyebrow, title, action }) => (
   <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 28, gap: 16 }}>
     <div>
-      <p style={{ fontSize: 13, fontWeight: 700, color: dark ? DARK.active : C.purple, letterSpacing: '.06em', marginBottom: 6 }}>{eyebrow}</p>
-      <h2 style={{ fontSize: 30, fontWeight: 800, color: dark ? C.white : C.navy, letterSpacing: '-0.02em' }}>{title}</h2>
+      <p style={{ fontSize: 13, fontWeight: 700, color: C.purple, letterSpacing: '.06em', marginBottom: 6 }}>{eyebrow}</p>
+      <h2 style={{ fontSize: 30, fontWeight: 800, color: C.navy, letterSpacing: '-0.02em' }}>{title}</h2>
     </div>
     {action}
   </div>
@@ -208,13 +207,10 @@ const CategoryCard = ({ icon, title, count, gradient, onClick }) => {
 
 const CategoriesSection = ({ jobs }) => {
   const navigate = useNavigate();
-  // Nền tối để các thẻ ngành nghề màu nổi bật
   return (
-    <section style={{ position: 'relative', overflow: 'hidden', background: GRADIENT.dark, padding: '80px 0' }}>
-      <div style={{ position: 'absolute', width: 480, height: 480, borderRadius: '50%', background: 'radial-gradient(circle, rgba(143,130,255,0.25) 0%, rgba(143,130,255,0) 70%)', top: -200, right: -120, pointerEvents: 'none' }} />
-      <div style={{ position: 'absolute', width: 380, height: 380, borderRadius: '50%', background: 'radial-gradient(circle, rgba(236,72,153,0.15) 0%, rgba(236,72,153,0) 70%)', bottom: -180, left: -100, pointerEvents: 'none' }} />
-      <div style={{ ...CONTAINER, position: 'relative' }}>
-        <SectionTitle dark eyebrow="NGÀNH NGHỀ" title="Khám phá theo lĩnh vực" />
+    <section style={{ padding: '80px 0' }}>
+      <div style={CONTAINER}>
+        <SectionTitle eyebrow="NGÀNH NGHỀ" title="Khám phá theo lĩnh vực" />
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
           {CATEGORIES.map(({ key, ...cat }) => (
             <CategoryCard
@@ -234,11 +230,11 @@ const CategoriesSection = ({ jobs }) => {
 
 const HOME_PAGE_SIZE = 4; // 2 hàng x 2 thẻ
 
-// Nút phân trang trên nền tối: bấm được thì nền trắng, bị vô hiệu thì kính mờ
+// Nút phân trang: bấm được thì nền trắng, bị vô hiệu thì nền xám nhạt
 const navBtn = (disabled) => ({
   width: 40, height: 40, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center',
-  border: `1px solid ${disabled ? 'rgba(255,255,255,0.18)' : C.border}`,
-  background: disabled ? 'rgba(255,255,255,0.08)' : C.white,
+  border: `1px solid ${C.border}`,
+  background: disabled ? C.grayBg : C.white,
   cursor: disabled ? 'not-allowed' : 'pointer'
 });
 
@@ -248,24 +244,20 @@ const JobsSection = ({ allJobs, error, onRetry }) => {
   const totalPages = Math.max(1, Math.ceil(list.length / HOME_PAGE_SIZE));
   const jobs = list.slice((page - 1) * HOME_PAGE_SIZE, page * HOME_PAGE_SIZE);
 
-  // Nền tối tông xanh than, khác với tông tím của mục ngành nghề
   return (
-    <section style={{ position: 'relative', overflow: 'hidden', background: GRADIENT.night, padding: '80px 0' }}>
-      <div style={{ position: 'absolute', width: 460, height: 460, borderRadius: '50%', background: 'radial-gradient(circle, rgba(14,165,233,0.18) 0%, rgba(14,165,233,0) 70%)', top: -200, left: -120, pointerEvents: 'none' }} />
-      <div style={{ position: 'absolute', width: 420, height: 420, borderRadius: '50%', background: 'radial-gradient(circle, rgba(109,93,252,0.2) 0%, rgba(109,93,252,0) 70%)', bottom: -200, right: -100, pointerEvents: 'none' }} />
-      <div style={{ ...CONTAINER, position: 'relative' }}>
+    <section style={{ padding: '0 0 80px' }}>
+      <div style={CONTAINER}>
         <SectionTitle
-          dark
           eyebrow="MỚI CẬP NHẬT"
           title="Việc làm mới nhất"
           action={
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page <= 1} style={navBtn(page <= 1)}>
-                <ChevronLeft size={18} color={page <= 1 ? DARK.label : C.darkGray} />
+              <button aria-label="Trang trước" onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page <= 1} style={navBtn(page <= 1)}>
+                <ChevronLeft size={18} color={page <= 1 ? C.gray : C.darkGray} />
               </button>
-              <span style={{ fontSize: 14, fontWeight: 600, color: DARK.text, minWidth: 48, textAlign: 'center' }}>{page}/{totalPages}</span>
-              <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page >= totalPages} style={navBtn(page >= totalPages)}>
-                <ChevronRight size={18} color={page >= totalPages ? DARK.label : C.darkGray} />
+              <span style={{ fontSize: 14, fontWeight: 600, color: C.darkGray, minWidth: 48, textAlign: 'center' }}>{page}/{totalPages}</span>
+              <button aria-label="Trang sau" onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page >= totalPages} style={navBtn(page >= totalPages)}>
+                <ChevronRight size={18} color={page >= totalPages ? C.gray : C.darkGray} />
               </button>
               <Link
                 to="/jobs"
@@ -306,15 +298,11 @@ const JobsSection = ({ allJobs, error, onRetry }) => {
 
 /* ─── Kêu gọi nhà tuyển dụng ───────────────────────────────── */
 
-// Khối kêu gọi nhà tuyển dụng:
-//  - NTD đã đăng nhập → vào thẳng trang Tin tuyển dụng và mở form tạo tin
-//  - Chưa đăng nhập → đăng ký / đăng nhập với vai trò nhà tuyển dụng
-//  - Ứng viên / quản trị → ẩn
-const EmployerCta = () => {
+// Khối mời ứng viên tạo tài khoản: chỉ hiện cho khách chưa đăng nhập.
+// Ứng viên đã đăng nhập thì ẩn; nhà tuyển dụng / admin không vào trang chủ (xem PublicRoute).
+const CandidateCta = () => {
   const navigate = useNavigate();
-  const user = getCurrentUser();
-  if (user && user.role !== 'employer') return null;
-  const isEmployer = user?.role === 'employer';
+  if (getCurrentUser()) return null;
 
   const primaryBtn = {
     position: 'relative', flexShrink: 0, padding: '14px 26px', borderRadius: 12, border: 'none',
@@ -327,7 +315,7 @@ const EmployerCta = () => {
   };
 
   return (
-    <section style={{ padding: '88px 0' }}>
+    <section style={{ padding: '0 0 88px' }}>
       <div style={CONTAINER}>
         <div style={{
           position: 'relative', overflow: 'hidden', borderRadius: 24, background: GRADIENT.hero,
@@ -336,28 +324,20 @@ const EmployerCta = () => {
           <div style={{ position: 'absolute', width: 300, height: 300, borderRadius: '50%', background: 'rgba(255,255,255,0.10)', top: -120, right: 160 }} />
           <div style={{ position: 'relative' }}>
             <h2 style={{ fontSize: 30, fontWeight: 800, color: C.white, letterSpacing: '-0.02em', marginBottom: 10 }}>
-              {isEmployer ? `Đăng tin mới cho ${user.name || 'công ty bạn'}` : 'Bạn đang cần tuyển nhân sự part-time?'}
+              Sẵn sàng tìm việc part-time đầu tiên?
             </h2>
             <p style={{ fontSize: 16, color: 'rgba(255,255,255,0.85)', maxWidth: 560, lineHeight: 1.6 }}>
-              {isEmployer
-                ? 'Tạo tin tuyển dụng chỉ trong vài phút và theo dõi hồ sơ ứng viên ngay trong trang quản lý.'
-                : 'Tạo tài khoản nhà tuyển dụng miễn phí để đăng tin, tiếp cận hàng ngàn sinh viên năng động và quản lý ứng viên trên một nền tảng.'}
+              Tạo hồ sơ ứng viên miễn phí để ứng tuyển chỉ với một lần bấm, lưu việc yêu thích và trò chuyện trực tiếp với nhà tuyển dụng.
             </p>
           </div>
-          {isEmployer ? (
-            <button onClick={() => navigate('/employer/jobs?new=1')} style={primaryBtn}>
-              <Plus size={17} /> Đăng tin tuyển dụng
+          <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+            <button onClick={() => navigate('/login?role=candidate')} style={ghostBtn}>
+              Đăng nhập
             </button>
-          ) : (
-            <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
-              <button onClick={() => navigate('/login?role=employer')} style={ghostBtn}>
-                Đăng nhập
-              </button>
-              <button onClick={() => navigate('/register?role=employer')} style={primaryBtn}>
-                Đăng ký nhà tuyển dụng <ArrowRight size={17} />
-              </button>
-            </div>
-          )}
+            <button onClick={() => navigate('/register?role=candidate')} style={primaryBtn}>
+              Tạo hồ sơ ứng viên <ArrowRight size={17} />
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -397,7 +377,7 @@ export default function Home() {
       <HeroSection jobs={publicJobs} companies={companies} error={error} />
       <CategoriesSection jobs={publicJobs} />
       <JobsSection allJobs={jobs} error={error} onRetry={retry} />
-      <EmployerCta />
+      <CandidateCta />
     </div>
   );
 }

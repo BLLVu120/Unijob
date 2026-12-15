@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
   toSessionUser, saveSession, getCurrentUser, logout, login, refreshSession,
-  setPendingUser, getPendingUser, clearPendingUser, changePassword
+  setPendingUser, getPendingUser, clearPendingUser, changePassword, loginAdmin,
+  setCandidateLocked
 } from './authService';
 
 beforeEach(() => { localStorage.clear(); sessionStorage.clear(); });
@@ -152,5 +153,48 @@ describe('changePassword', () => {
     });
     await changePassword('old', 'New@1234');
     expect(fetch.mock.calls.some(([url]) => url.includes('/v1/candidate/update_info'))).toBe(true);
+  });
+});
+
+describe('loginAdmin (quản trị viên)', () => {
+  const admin = { admin_id: 'a1', full_name: 'Quản trị viên', email: 'admin@example.com' };
+
+  it('gửi email / mật khẩu lên BE và lưu phiên vai trò admin', async () => {
+    const fetch = mockApi({ '/v1/admin/login': { status: true, admin } });
+    const user = await loginAdmin(' admin@example.com ', 'Unijob@123', true);
+    const [url, options] = fetch.mock.calls[0];
+    expect(url).toContain('/v1/admin/login');
+    expect(options.method).toBe('POST');
+    expect(JSON.parse(options.body)).toEqual({ email: 'admin@example.com', password: 'Unijob@123' });
+    expect(user).toMatchObject({ id: 'a1', name: 'Quản trị viên', role: 'admin', roleName: 'Quản trị viên' });
+    expect(JSON.parse(localStorage.getItem('user'))).toMatchObject({ id: 'a1', role: 'admin' });
+  });
+
+  it('BE báo sai mật khẩu → ném lỗi, không lưu phiên', async () => {
+    mockApi({ '/v1/admin/login': { status: false, error: 'Sai email hoặc mật khẩu' } });
+    await expect(loginAdmin('x@example.com', 'sai')).rejects.toThrow('Sai email hoặc mật khẩu');
+    expect(getCurrentUser()).toBeNull();
+  });
+});
+
+describe('khóa tài khoản ứng viên', () => {
+  it('tài khoản bị khóa thì không đăng nhập được, không lưu phiên', async () => {
+    mockApi({
+      '/v1/candidate/get_by_email': {
+        status: true,
+        candidate: { candidate_id: 'c1', full_name: 'An', email: 'an@x.vn', password: 'pw', is_verified: true, is_locked: true }
+      }
+    });
+    await expect(login('candidate', 'an@x.vn', 'pw')).rejects.toThrow('bị khóa');
+    expect(getCurrentUser()).toBeNull();
+  });
+
+  it('setCandidateLocked gửi candidate_id + locked lên API admin', async () => {
+    const fetch = mockApi({ '/v1/admin/lock_candidate': { status: true } });
+    await setCandidateLocked('c1', true);
+    const [url, options] = fetch.mock.calls[0];
+    expect(url).toContain('/v1/admin/lock_candidate');
+    expect(options.method).toBe('POST');
+    expect(JSON.parse(options.body)).toEqual({ candidate_id: 'c1', locked: true });
   });
 });

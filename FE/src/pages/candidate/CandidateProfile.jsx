@@ -1,12 +1,13 @@
 import { useState, useEffect, useCallback } from 'react';
 import { getCurrentUser, refreshSession, updateCandidateProfile } from '../../services/authService';
-import { User, Calendar, Mail, Phone, MapPin, Heart, ShieldAlert, CheckCircle2, AlertCircle } from 'lucide-react';
+import { User, Calendar, Mail, Phone, MapPin, Heart, ShieldAlert, Eye, Edit2 } from 'lucide-react';
 import { COLORS, TILE_GRADIENTS } from '../../constants/colors';
-import { flex, txt } from '../../utils/styles';
 import PageHeader from '../../components/PageHeader';
+import { flex } from '../../utils/styles';
+import { getInitials } from '../../utils/textUtils';
 import {
   MessageBanner, ProfileCard, TileGrid, InfoTile, EmailText, ProfileModal, FormField, FormSelect, FormSection,
-  SectionHeading
+  SectionHeading, ProfileDialog
 } from '../../components/ProfileKit';
 
 const C = COLORS;
@@ -24,11 +25,9 @@ const toProfile = (user) => ({
   address: user?.address || ''
 });
 
-const initials = (name) =>
-  (name || '?').trim().split(/\s+/).slice(-2).map(w => w[0]).join('').toUpperCase();
-
 export default function CandidateProfile() {
   const [editing, setEditing] = useState(false);
+  const [viewing, setViewing] = useState(false);
   const [user, setUser] = useState(getCurrentUser);
   const [profile, setProfile] = useState(() => toProfile(getCurrentUser()));
   const [saving, setSaving] = useState(false);
@@ -52,7 +51,6 @@ export default function CandidateProfile() {
   const set = (field) => (value) => setProfile(p => ({ ...p, [field]: value }));
 
   const fields = [
-    { icon: User, label: 'Họ và tên', value: view.name },
     { icon: Heart, label: 'Giới tính', value: GENDER_LABELS[view.gender] || view.gender },
     { icon: Calendar, label: 'Ngày sinh', value: view.dob ? new Date(view.dob).toLocaleDateString('vi-VN') : '' },
     { icon: Phone, label: 'Số điện thoại', value: view.phone },
@@ -92,6 +90,11 @@ export default function CandidateProfile() {
     }
   };
 
+  const badges = [
+    { icon: User, label: 'Ứng viên', tone: 'purple' },
+    ...(verified ? [] : [{ icon: ShieldAlert, label: 'Email chưa xác thực', tone: 'orange' }])
+  ];
+
   return (
     <div style={{
       fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
@@ -103,23 +106,45 @@ export default function CandidateProfile() {
         {!editing && <MessageBanner message={message} onClose={clearMessage} />}
 
         <ProfileCard
-          initials={initials(view.name)}
+          initials={getInitials(view.name)}
           name={view.name || 'Ứng viên'}
           verified={verified}
-          badges={[
-            { icon: User, label: 'Ứng viên', tone: 'purple' },
-            verified
-              ? { icon: CheckCircle2, label: 'Email đã xác thực', tone: 'green' }
-              : { icon: ShieldAlert, label: 'Email chưa xác thực', tone: 'orange' }
-          ]}
+          badges={badges}
+          actions={
+            <button onClick={() => setViewing(true)} style={{
+              height: 42, padding: '0 18px', borderRadius: 12, border: '1px solid rgba(255,255,255,0.5)',
+              background: 'rgba(255,255,255,0.15)', color: C.white, fontSize: 14, fontWeight: 600,
+              cursor: 'pointer', ...flex('center'), gap: 8
+            }}>
+              <Eye size={16} /> Chi tiết
+            </button>
+          }
+          editLabel="Chỉnh sửa"
           onEdit={openEdit}
-        >
+        />
+      </main>
+
+      {/* Hộp thoại xem thông tin cá nhân — cùng kiểu trang hồ sơ công ty */}
+      <ProfileDialog
+        open={viewing}
+        onClose={() => setViewing(false)}
+        maxWidth={1080}
+        footer={
+          <button onClick={() => { setViewing(false); openEdit(); }} style={{
+            height: 42, padding: '0 20px', borderRadius: 12, border: 'none', background: C.purple, color: C.white,
+            fontSize: 14, fontWeight: 600, cursor: 'pointer', ...flex('center'), gap: 8
+          }}>
+            <Edit2 size={16} /> Chỉnh sửa
+          </button>
+        }
+      >
+        <ProfileCard flat initials={getInitials(view.name)} name={view.name || 'Ứng viên'} verified={verified} badges={badges}>
           <SectionHeading icon={User}>Thông tin cá nhân</SectionHeading>
           <TileGrid>
             {fields.map(f => <InfoTile key={f.label} {...f} />)}
           </TileGrid>
         </ProfileCard>
-      </main>
+      </ProfileDialog>
 
       <ProfileModal
         open={editing}
@@ -127,15 +152,8 @@ export default function CandidateProfile() {
         title="Chỉnh sửa hồ sơ cá nhân"
         onSave={saveEdit}
         saving={saving}
+        error={message?.type === 'error' ? message.text : ''}
       >
-        {message?.type === 'error' && (
-          <div style={{
-            ...flex('center'), gap: 8, padding: '12px 14px', borderRadius: 12,
-            background: C.redBg, border: '1px solid #fbcaca', ...txt(14, 500, C.red)
-          }}>
-            <AlertCircle size={16} /> {message.text}
-          </div>
-        )}
         <FormSection icon={User} title="Thông tin cá nhân">
           <FormField label="Họ và tên" value={profile.name} onChange={set('name')} disabled full />
           <FormSelect

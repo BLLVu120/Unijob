@@ -146,7 +146,7 @@ const EmailVerificationPage = () => {
     <div style={{
       fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
       minHeight: 'calc(100vh - 64px)', position: 'relative', overflow: 'hidden',
-      background: 'linear-gradient(180deg, #f4f2ff 0%, #f8f9fc 60%)',
+      background: GRADIENT.pagePurple,
       display: 'flex', flexDirection: 'column'
     }}>
       {/* Khối trang trí nền */}

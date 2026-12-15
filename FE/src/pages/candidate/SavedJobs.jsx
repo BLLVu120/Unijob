@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bookmark, Search, ArrowRight } from 'lucide-react';
+import { Bookmark, Search, ArrowRight, Filter } from 'lucide-react';
 import { COLORS } from '../../constants/colors';
 import { flex, txt, card, field } from '../../utils/styles';
 import { jobService } from '../../services/jobService';
@@ -84,7 +84,7 @@ export default function SavedJobs() {
 
         {/* Thẻ lọc hình thức làm việc */}
         <div style={{ ...card(), padding: '12px 16px', marginBottom: 24, ...flex('center'), gap: 10, flexWrap: 'wrap' }}>
-          <span style={{ ...txt(14, 600, C.gray), marginRight: 4 }}>Lọc:</span>
+          <span style={{ ...txt(14, 600, C.gray), ...flex('center'), gap: 6, marginRight: 4 }}><Filter size={15} /> Lọc:</span>
           {FILTER_TABS.map(tab => {
             const active = filter === tab.id;
             const count = tab.id === 'all' ? jobs.length : jobs.filter(j => j.job_type === tab.id).length;

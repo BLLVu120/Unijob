@@ -1,8 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  FileText, MessageSquare, Search, Eye, MessageCircle, Briefcase, MapPin, GraduationCap, Download, X, Check, Clock, AlertCircle, Info, Calendar, BadgeCheck, Building2, Users, CheckCircle, Star, Send, Wallet
-} from 'lucide-react';
+  FileText, MessageSquare, Search, Eye, MessageCircle, Briefcase, MapPin, GraduationCap, Download, X, Check, Clock, AlertCircle, Info, Calendar, BadgeCheck, Building2, Users, CheckCircle, Star, Send, Wallet, Filter } from 'lucide-react';
 import { flex, txt, card, field } from '../../utils/styles';
 import { COLORS, SHADOW, GRADIENT, TILE_GRADIENTS } from '../../constants/colors';
 import { getCurrentUser, getAllEmployers } from '../../services/authService';
@@ -268,8 +267,11 @@ const ApplicationModal = ({ open, onClose, application: app }) => {
 
           <div style={{ padding: '32px', display: 'grid', gridTemplateColumns: '1fr 380px', gap: 32 }}>
             <div>
-              <h3 style={{ ...txt(20, 700), marginBottom: 16, ...flex('center'), gap: 8 }}>
-                <Clock size={22} /> Tiến trình ứng tuyển
+              <h3 style={{ ...txt(18, 700), marginBottom: 12, ...flex('center'), gap: 10 }}>
+                <span style={{ width: 34, height: 34, borderRadius: 10, background: C.blueLight, ...flex('center'), justifyContent: 'center' }}>
+                  <Clock size={17} color={C.purple} />
+                </span>
+                Tiến trình ứng tuyển
               </h3>
               <div style={SECTION_CARD}>
               <div>
@@ -350,7 +352,7 @@ const ApplicationModal = ({ open, onClose, application: app }) => {
               </h3>
               <div style={{
                 background: C.amberBg, borderRadius: 12, padding: 20,
-                border: `1px solid #fcd34d`
+                border: `1px solid ${COLORS.amberBorderDark}`
               }}>
                 <p style={{ ...txt(14, 400, C.brown), lineHeight: 1.7 }}>
                   {EMPLOYER_NOTE[app.group]}
@@ -390,12 +392,15 @@ const ApplicationModal = ({ open, onClose, application: app }) => {
               </div>
 
               <div>
-                <h3 style={{ ...txt(18, 700), marginBottom: 16, ...flex('center'), gap: 8 }}>
-                  <FileText size={20} /> Hồ sơ đã nộp
+                <h3 style={{ ...txt(18, 700), marginBottom: 12, ...flex('center'), gap: 10 }}>
+                  <span style={{ width: 34, height: 34, borderRadius: 10, background: C.blueLight, ...flex('center'), justifyContent: 'center' }}>
+                    <FileText size={17} color={C.purple} />
+                  </span>
+                  Hồ sơ đã nộp
                 </h3>
                 <div style={{
                   background: COLORS.redBg, borderRadius: 12,
-                  padding: '16px', border: `1px solid #fecaca`
+                  padding: '16px', border: `1px solid ${COLORS.redBorder}`
                 }}>
                   <div style={{ ...flex('center'), gap: 12 }}>
                     <div style={{
@@ -486,10 +491,10 @@ const ApplicationCard = ({ application, onViewDetail, onMessage }) => {
         padding: 20, display: 'flex', flexDirection: 'column', gap: 14
       }}
     >
-      {/* Icon vuông cao đúng bằng khối tiêu đề + tên công ty */}
-      <div style={{ display: 'flex', gap: 14, alignItems: 'stretch' }}>
+      {/* Icon vuông 48px, căn giữa theo khối tiêu đề + tên công ty (cùng thẻ việc làm / phỏng vấn) */}
+      <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
         <div style={{
-          alignSelf: 'stretch', aspectRatio: '1 / 1', borderRadius: 12, background: C.blueLight, flexShrink: 0,
+          width: 48, height: 48, borderRadius: 12, background: C.blueLight, flexShrink: 0,
           display: 'flex', alignItems: 'center', justifyContent: 'center'
         }}>
           <IconComponent size={22} color={C.purple} />
@@ -664,7 +669,7 @@ export default function JobApplied() {
 
         {/* Thẻ lọc trạng thái */}
         <div style={{ ...card(), padding: '12px 16px', marginBottom: 24, ...flex('center'), gap: 10, flexWrap: 'wrap' }}>
-          <span style={{ ...txt(14, 600, C.gray), marginRight: 4 }}>Lọc:</span>
+          <span style={{ ...txt(14, 600, C.gray), ...flex('center'), gap: 6, marginRight: 4 }}><Filter size={15} /> Lọc:</span>
           {FILTER_TABS.map(tab => {
             const active = filter === tab.id;
             const count = tab.id === 'all' ? applications.length : applications.filter(a => a.group === tab.id).length;
