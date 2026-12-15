@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "unijob"
+version = "0.1.0"
+description = "Unijob backend: REST API FastAPI + PostgreSQL"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "pydantic",
+    "python-multipart",
+    "SQLAlchemy==2.0.59",
+    "psycopg2-binary==2.9.13",
+    "python-dotenv==1.0.0",
+    "sendgrid",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "pytest-cov",
+    "ruff",
+]
+
+# Code nằm trong src/unijob; src/ chỉ là thư mục chứa, không phải package
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Chạy được pytest kể cả khi chưa "pip install -e ."
+pythonpath = ["src"]
+
+# Đo độ phủ: pytest --cov --cov-report=term-missing
+[tool.coverage.run]
+source = ["unijob"]
+
+[tool.coverage.report]
+# pytest --cov báo lỗi nếu độ phủ < 80% (cần PostgreSQL để chạy cả integration test)
+fail_under = 80
+show_missing = true
+# Chạy server trực tiếp (python main.py) — không thuộc phạm vi test
+exclude_also = ["if __name__ == .__main__.:"]
+
+# Quy ước code BE (Unijob): PEP 8, kiểm tra bằng `ruff check src tests scripts`
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "N", "I"]

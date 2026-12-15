@@ -1,7 +1,7 @@
-"""Unit test cho kho OTP trong bộ nhớ (src/verification/otp_store.py)."""
+"""Unit test cho kho OTP trong bộ nhớ (src/unijob/verification/otp_store.py)."""
 import pytest
 
-from src.verification import otp_store
+from unijob.verification import otp_store
 
 
 @pytest.fixture(autouse=True)

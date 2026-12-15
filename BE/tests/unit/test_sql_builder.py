@@ -1,7 +1,7 @@
 """Unit test cho hàm dựng câu INSERT/UPDATE động."""
 import pytest
 
-from src.utils.sql_builder import build_insert_parts
+from unijob.utils.sql_builder import build_insert_parts
 
 
 def test_build_insert_parts_drops_none_values():

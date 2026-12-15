@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.api.v1 import payment
+from unijob.api.v1 import payment
 
 SECRET = "TESTSECRET"
 
@@ -119,3 +119,14 @@ def test_verify_return_without_hash(vnpay_env):
     query.pop("vnp_SecureHash")
     res = payment.verify_return(payment.VerifyReturnRequest(query=query))
     assert res["valid"] is False
+
+
+def test_verify_return_requires_config(monkeypatch):
+    monkeypatch.delenv("VNPAY_HASH_SECRET", raising=False)
+    res = payment.verify_return(payment.VerifyReturnRequest(query=_signed_return()))
+    assert res.status_code == 403
+
+
+def test_verify_return_bad_amount_is_zero(vnpay_env):
+    res = payment.verify_return(payment.VerifyReturnRequest(query=_signed_return(vnp_Amount="abc")))
+    assert res["valid"] is True and res["amount"] == 0

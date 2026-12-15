@@ -1,5 +1,5 @@
 """Unit test cho hàm dựng câu tìm kiếm tin tuyển dụng (không cần database)."""
-from src.db.job import SEARCH_MAX_LIMIT, SEARCH_SORTS, build_search_query
+from unijob.db.job import SEARCH_MAX_LIMIT, SEARCH_SORTS, build_search_query
 
 
 def test_default_only_open_jobs_newest_first():

@@ -9,47 +9,48 @@ SET client_encoding = 'UTF8';
 --   psql -h localhost -U unijob_user -d unijob_db -f scripts/seed.sql
 --
 -- Mật khẩu mọi tài khoản mẫu: Unijob@123
+-- Tài khoản quản trị viên: admin@example.com
 
 BEGIN;
 
 /* ─── Nhà tuyển dụng ─────────────────────────────────────────── */
 
 INSERT INTO employers
-    (emp_name, address, website, tax_code, email, password, phone_number, description,
-     field, scope, representative_name, cid, is_verified, score)
+    (emp_name, address, website, email, password, phone_number, description,
+     field, scope, representative_name, is_verified, score)
 VALUES
     ('Công ty TNHH Cà Phê Mây Chiều', '45 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh', 'https://maychieu.example.com',
-     '0312345671', 'tuyendung@maychieu.example.com', 'Unijob@123', '0901000001',
+     'tuyendung@maychieu.example.com', 'Unijob@123', '0901000001',
      'Chuỗi 12 quán cà phê specialty tại TP.HCM, môi trường trẻ trung, linh hoạt ca cho sinh viên.',
-     'F&B', '50-100 nhân viên', 'Trần Minh Khoa', '079201000001', TRUE, 100),
+     'F&B', '50-100 nhân viên', 'Trần Minh Khoa', TRUE, 100),
     ('Nhà hàng Bếp Nhà Sen', '12 Hàng Bài, Hoàn Kiếm, Hà Nội', 'https://bepnhasen.example.com',
-     '0101234562', 'hr@bepnhasen.example.com', 'Unijob@123', '0901000002',
+     'hr@bepnhasen.example.com', 'Unijob@123', '0901000002',
      'Nhà hàng món Việt truyền thống, phục vụ khách trong nước và quốc tế.',
-     'F&B', '20-50 nhân viên', 'Nguyễn Thu Hà', '001201000002', TRUE, 95),
+     'F&B', '20-50 nhân viên', 'Nguyễn Thu Hà', TRUE, 95),
     ('Siêu thị Tiện Lợi Xanh', '88 Lê Văn Việt, TP. Thủ Đức, TP. Hồ Chí Minh', 'https://tienloixanh.example.com',
-     '0312345673', 'nhansu@tienloixanh.example.com', 'Unijob@123', '0901000003',
+     'nhansu@tienloixanh.example.com', 'Unijob@123', '0901000003',
      'Hệ thống cửa hàng tiện lợi mở 24/7, ưu tiên tuyển sinh viên làm ca.',
-     'Bán lẻ', '100-500 nhân viên', 'Lê Quốc Bảo', '079201000003', TRUE, 90),
+     'Bán lẻ', '100-500 nhân viên', 'Lê Quốc Bảo', TRUE, 90),
     ('Trung tâm Gia sư Ánh Dương', '230 Nguyễn Văn Linh, Hải Châu, Đà Nẵng', 'https://anhduong-edu.example.com',
-     '0401234564', 'lienhe@anhduong-edu.example.com', 'Unijob@123', '0901000004',
+     'lienhe@anhduong-edu.example.com', 'Unijob@123', '0901000004',
      'Kết nối gia sư sinh viên với phụ huynh, các môn Toán, Lý, Hóa, Tiếng Anh.',
-     'Giáo dục', '10-20 nhân viên', 'Phạm Thị Lan', '048201000004', TRUE, 100),
+     'Giáo dục', '10-20 nhân viên', 'Phạm Thị Lan', TRUE, 100),
     ('Công ty Cổ phần Phần mềm Lam Sơn', 'Tòa nhà Sông Đà, Cầu Giấy, Hà Nội', 'https://lamsonsoft.example.com',
-     '0101234565', 'careers@lamsonsoft.example.com', 'Unijob@123', '0901000005',
+     'careers@lamsonsoft.example.com', 'Unijob@123', '0901000005',
      'Phát triển phần mềm quản lý cho doanh nghiệp vừa và nhỏ, có chương trình thực tập cho sinh viên IT.',
-     'Công nghệ thông tin', '50-100 nhân viên', 'Đỗ Văn Hùng', '001201000005', TRUE, 98),
+     'Công nghệ thông tin', '50-100 nhân viên', 'Đỗ Văn Hùng', TRUE, 98),
     ('Agency Sáng Tạo Cầu Vồng', '15 Trần Quang Khải, Quận 1, TP. Hồ Chí Minh', 'https://cauvong.example.com',
-     '0312345676', 'jobs@cauvong.example.com', 'Unijob@123', '0901000006',
+     'jobs@cauvong.example.com', 'Unijob@123', '0901000006',
      'Agency marketing và thiết kế cho các thương hiệu tiêu dùng.',
-     'Marketing', '20-50 nhân viên', 'Võ Ngọc Anh', '079201000006', TRUE, 92),
+     'Marketing', '20-50 nhân viên', 'Võ Ngọc Anh', TRUE, 92),
     ('Giao Nhận Nhanh Bắc Nam', '5 Phạm Hùng, Nam Từ Liêm, Hà Nội', NULL,
-     '0101234567', 'tuyendung@giaonhanbn.example.com', 'Unijob@123', '0901000007',
+     'tuyendung@giaonhanbn.example.com', 'Unijob@123', '0901000007',
      'Dịch vụ giao hàng nội thành, nhận shipper bán thời gian.',
-     'Vận chuyển', '100-500 nhân viên', 'Hoàng Đức Long', '001201000007', FALSE, 100),
+     'Vận chuyển', '100-500 nhân viên', 'Hoàng Đức Long', FALSE, 100),
     ('Văn phòng Luật Minh Tâm', '99 Lý Thường Kiệt, Hoàn Kiếm, Hà Nội', NULL,
-     '0101234568', 'vanphong@minhtam.example.com', 'Unijob@123', '0901000008',
+     'vanphong@minhtam.example.com', 'Unijob@123', '0901000008',
      'Văn phòng luật nhỏ, cần trợ lý hành chính part-time.',
-     'Hành chính', 'Dưới 10 nhân viên', 'Bùi Thanh Tâm', '001201000008', FALSE, 100)
+     'Hành chính', 'Dưới 10 nhân viên', 'Bùi Thanh Tâm', FALSE, 100)
 ON CONFLICT (email) DO NOTHING;
 
 /* ─── Tin tuyển dụng ─────────────────────────────────────────── */
@@ -177,16 +178,16 @@ ON CONFLICT (title) DO NOTHING;
 /* ─── Ứng viên ───────────────────────────────────────────────── */
 
 INSERT INTO candidates
-    (full_name, dob, gender, email, phone_number, password, address, cid, is_verified)
+    (full_name, dob, gender, email, phone_number, password, address, is_verified)
 VALUES
     ('Nguyễn Văn An', '2004-03-12', 'Nam', 'an.nguyen@example.com', '0912000001', 'Unijob@123',
-     'Quận Bình Thạnh, TP. Hồ Chí Minh', '079204000001', TRUE),
+     'Quận Bình Thạnh, TP. Hồ Chí Minh', TRUE),
     ('Trần Thị Bích', '2003-07-25', 'Nữ', 'bich.tran@example.com', '0912000002', 'Unijob@123',
-     'Quận Cầu Giấy, Hà Nội', '001303000002', TRUE),
+     'Quận Cầu Giấy, Hà Nội', TRUE),
     ('Lê Hoàng Châu', '2005-01-08', 'Nam', 'chau.le@example.com', '0912000003', 'Unijob@123',
-     'Quận Hải Châu, Đà Nẵng', '048205000003', TRUE),
+     'Quận Hải Châu, Đà Nẵng', TRUE),
     ('Phạm Minh Duyên', '2004-11-30', 'Nữ', 'duyen.pham@example.com', '0912000004', 'Unijob@123',
-     'TP. Thủ Đức, TP. Hồ Chí Minh', '079304000004', TRUE)
+     'TP. Thủ Đức, TP. Hồ Chí Minh', TRUE)
 ON CONFLICT (email) DO NOTHING;
 
 /* ─── Đơn ứng tuyển ──────────────────────────────────────────── */
@@ -232,5 +233,12 @@ JOIN jobs j ON j.title = v.job_title
 WHERE NOT EXISTS (
     SELECT 1 FROM feedbacks f WHERE f.job_id = j.job_id AND f.candidate_id = c.candidate_id
 );
+
+/* ─── Tài khoản quản trị viên ──────────────────────────────────── */
+-- Mật khẩu Unijob@123, lưu dạng băm PBKDF2 (tạo bằng unijob.utils.password.hash_password)
+INSERT INTO admins (full_name, email, password)
+VALUES
+    ('Quản trị viên', 'admin@example.com', 'pbkdf2_sha256$260000$b13655060cde804a96544a7335ff7b07$631028ea3458abbfaf9f248b3d09d974a54364af5a2a5251f3bbe87ff269f29b')
+ON CONFLICT (email) DO NOTHING;
 
 COMMIT;
